@@ -1433,7 +1433,7 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
 
     const contentIndex = window.NOTES_CONTENT_INDEX || {};
     const noteSummaries = window.NOTE_SUMMARIES || {};
-    const hasNoteContent = Boolean(noteSummaries[note.id] || contentIndex[note.id]);
+    const hasNoteContent = Boolean(noteSummaries[note.id] || contentIndex[note.id] || note.hasSummary);
     const readButton = hasNoteContent
       ? `<button type="button" class="note-read-btn" data-note-id="${escapeHtml(note.id)}">
            <i class="fa-solid fa-book-open"></i>
