@@ -12,9 +12,10 @@ const ActivityTracker = (function () {
 
   function getActiveExam() {
     try {
-      return (typeof localStorage !== 'undefined' && localStorage.getItem('mgit_active_exam')) || 'mid2';
+      const exam = localStorage.getItem('mgit_active_exam');
+      return ['mid1', 'mid2', 'sem'].includes(exam) ? exam : 'sem';
     } catch (e) {
-      return 'mid2';
+      return 'sem';
     }
   }
 

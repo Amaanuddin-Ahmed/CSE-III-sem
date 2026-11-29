@@ -2162,3 +2162,4 @@ if (typeof module !== 'undefined' && module.exports) {
 
 fs.writeFileSync(path.join(__dirname, '..', 'pyq-data.js'), fileContent, 'utf8');
 console.log('Successfully wrote CSE-III-sem/pyq-data.js!');
+require('./split-runtime-data')();

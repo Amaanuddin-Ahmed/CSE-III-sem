@@ -28,12 +28,19 @@ console.log('✓ app.js syntax check passed.');
 execSync('node -c sw.js', { cwd: root });
 console.log('✓ sw.js syntax check passed.');
 
-// 3. Verify index.html loads notes-summaries.js
+// 3. Verify the runtime core is loaded and large note summaries stay lazy.
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-if (!html.includes('notes-summaries.js')) {
-  throw new Error('index.html is missing script tag for notes-summaries.js');
+const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+if (!html.includes('data/pyq-runtime.js')) {
+  throw new Error('index.html is missing the lightweight PYQ runtime index');
 }
-console.log('✓ index.html loads notes-summaries.js.');
+if (html.includes('pyq-data.js') || html.includes('notes-summaries.js')) {
+  throw new Error('index.html eagerly loads a large data script');
+}
+if (!app.includes("loadNoteData('notes-summaries.js'")) {
+  throw new Error('app.js is missing the lazy note-summary loader');
+}
+console.log('✓ index.html loads only the lightweight runtime index; note summaries load on demand.');
 
 // 4. Verify style.css button emphasis
 const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
@@ -42,11 +49,16 @@ if (!css.includes('.note-open-btn') || !css.includes('.note-read-btn')) {
 }
 console.log('✓ style.css includes .note-open-btn and .note-read-btn with custom styling.');
 
-// 5. Verify sw.js caches notes-summaries.js
+// 5. Large data files should enter the offline cache only after a student uses them.
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-if (!sw.includes("'notes-summaries.js'")) {
-  throw new Error('sw.js missing notes-summaries.js in STATIC_ASSETS');
+for (const asset of ['notes-summaries.js', 'notes-content.js', 'data/sem-practice.js', 'data/mid1-practice.js', 'data/mid2-practice.js']) {
+  if (sw.includes("'" + asset + "'") || html.includes('src="' + asset + '"')) {
+    throw new Error('Study data should load on demand: ' + asset);
+  }
 }
-console.log('✓ sw.js caches notes-summaries.js.');
+console.log('✓ Large study banks stay out of the startup cache.');
+if (!sw.includes("'data/pyq-runtime.js'")) {
+  throw new Error('sw.js is missing the lightweight PYQ runtime index');
+}
 
 console.log('ALL VERIFICATIONS PASSED SUCCESSFULLY!');

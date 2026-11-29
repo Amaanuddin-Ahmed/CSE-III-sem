@@ -76,3 +76,4 @@ for (const n of newNotes) {
 
 fs.writeFileSync(targetPath, content, 'utf8');
 console.log('pyq-data.js successfully updated.');
+require('./split-runtime-data')();

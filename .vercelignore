@@ -41,6 +41,7 @@ tmp/
 /scratch/
 /tools/
 /tests/
+pyq-data.js
 qa-*.js
 qa-*.html
 qa-*.png

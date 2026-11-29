@@ -15,6 +15,26 @@
     }
   }
 
+  const pendingBanks = new Map();
+  const bankNames = { mid1: 'MID1_PRACTICE', mid2: 'MID2_PRACTICE', sem: 'SEM_PRACTICE' };
+
+  function loadPracticeBank(exam) {
+    if (window[bankNames[exam]]) return Promise.resolve(window[bankNames[exam]]);
+    if (pendingBanks.has(exam)) return pendingBanks.get(exam);
+    const request = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'data/' + exam + '-practice.js';
+      script.onload = () => {
+        if (window[bankNames[exam]]) resolve(window[bankNames[exam]]);
+        else reject(new Error('Practice data is unavailable'));
+      };
+      script.onerror = () => { script.remove(); reject(new Error('Practice data could not load')); };
+      document.head.appendChild(script);
+    }).finally(() => pendingBanks.delete(exam));
+    pendingBanks.set(exam, request);
+    return request;
+  }
+
   const PracticeRunner = {
     // Current Session State
     mode: null,              // 'quiz' or 'flashcards'
@@ -445,7 +465,7 @@
         if (window.ActivityTracker) {
           if (this.mode === 'quiz') {
             const stats = window.ActivityTracker.getSubjectMastery(sub.id);
-            progressLabel = `${stats.percentage}% Mastered`;
+            progressLabel = `${stats.count} mastered`;
           } else {
             const learned = (window.ActivityTracker.getLearnedFlashcards(sub.id) || []).length;
             progressLabel = `${learned} Cards Learned`;
@@ -472,7 +492,7 @@
       });
     },
 
-    goToUnitSelection(subjectId) {
+    async goToUnitSelection(subjectId) {
       this.subjectId = subjectId;
       const activeExam = safeGetActiveExam();
       if (activeExam === 'sem') {
@@ -499,7 +519,24 @@
       if (!list) return;
       list.innerHTML = '';
 
-      const bank = this.getActiveDataSource() || {};
+      const loading = document.createElement('span');
+      loading.setAttribute('role', 'status');
+      loading.textContent = 'Loading practice…';
+      list.appendChild(loading);
+      let bank;
+      try {
+        bank = await loadPracticeBank(activeExam);
+      } catch {
+        if (!list.contains(loading)) return;
+        const retry = document.createElement('button');
+        retry.className = 'practice-unit-card';
+        retry.textContent = 'Practice could not load. Try again';
+        retry.addEventListener('click', () => this.goToUnitSelection(subjectId));
+        list.replaceChildren(retry);
+        return;
+      }
+      if (!list.contains(loading) || safeGetActiveExam() !== activeExam) return;
+      loading.remove();
       const source = this.mode === 'quiz' ? (bank.quiz || {}) : (bank.flashcards || {});
 
       const counts = {};
@@ -649,10 +686,7 @@
     },
 
     getActiveDataSource() {
-      const activeExam = safeGetActiveExam();
-      if (activeExam === 'sem' && window.SEM_PRACTICE) return window.SEM_PRACTICE;
-      if (activeExam === 'mid1' && window.MID1_PRACTICE) return window.MID1_PRACTICE;
-      return window.MID2_PRACTICE || {};
+      return window[bankNames[safeGetActiveExam()]] || {};
     },
 
     // =========================================================================
@@ -1453,10 +1487,16 @@
     // =========================================================================
     // MY PROGRESS MODAL (Feature 8)
     // =========================================================================
-    openProgressModal() {
+    async openProgressModal() {
       const modal = document.getElementById('progressModal');
       if (!modal) return;
 
+      modal.style.display = 'flex';
+      const exam = safeGetActiveExam();
+      const summary = document.getElementById('progressFlashcardSummary');
+      if (summary) summary.textContent = 'Loading progress…';
+      const bank = await loadPracticeBank(exam).catch(() => null);
+      if (modal.style.display === 'none' || safeGetActiveExam() !== exam) return;
       if (window.ActivityTracker) {
         const streakVal = document.getElementById('progStreakVal');
         const qVal = document.getElementById('progQuestionsVal');
@@ -1475,7 +1515,8 @@
           Object.keys(dataBank.flashcards || {}).forEach(sub => {
             totalCards += (dataBank.flashcards[sub] || []).length;
           });
-          summaryEl.textContent = `${progress.viewed.length} viewed · ${progress.mastered.length} mastered · ${progress.revise.length} to revise · of ${totalCards}`;
+          summaryEl.textContent = `${progress.viewed.length} viewed · ${progress.mastered.length} mastered · ${progress.revise.length} to revise` +
+            (bank ? ` · ${totalCards} cards available` : '');
         }
 
         if (barsContainer) {
@@ -1483,17 +1524,20 @@
           const subjects = ['DM', 'COA', 'OOPJ', 'DBMS', 'SE', 'ES', 'IE'];
           let masteredTotal = 0;
           subjects.forEach(sub => {
-            const stats = window.ActivityTracker.getSubjectMastery(sub);
+            const cards = window.ActivityTracker.getFlashcardProgress(sub);
+            const stats = exam === 'sem' ? { count: cards.mastered.length } : window.ActivityTracker.getSubjectMastery(sub);
+            const total = (exam === 'sem' ? bank?.flashcards : bank?.quiz)?.[sub]?.length || 0;
+            const percentage = total ? Math.min(100, Math.round(stats.count * 100 / total)) : 0;
             masteredTotal += stats.count;
             const row = document.createElement('div');
             row.className = 'prog-sub-row';
             row.innerHTML = `
               <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 4px;">
                 <span>${sub}</span>
-                <span style="color: #4f46e5;">${stats.percentage}%</span>
+                <span>${stats.count} mastered${total ? ' / ' + total : ''}</span>
               </div>
               <div style="height: 6px; background: #e2e8f0; border-radius: 9999px; overflow: hidden;">
-                <div style="height: 100%; width: ${stats.percentage}%; background: linear-gradient(90deg, #6366f1, #8b5cf6); border-radius: 9999px; transition: width 0.3s ease;"></div>
+                <div style="height: 100%; width: ${percentage}%; background: var(--accent, #6366f1); border-radius: 9999px;"></div>
               </div>
             `;
             barsContainer.appendChild(row);

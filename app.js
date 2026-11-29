@@ -7,7 +7,7 @@
     const modals = ['solutionModal', 'askWithModal', 'questionModal', 'geminiModal', 'notesReaderModal'];
     const anyOpen = modals.some(id => {
       const el = document.getElementById(id);
-      return el && el.style.display !== 'none' && el.style.display !== '';
+      return el && (el.open === true || (el.style.display !== 'none' && el.style.display !== ''));
     });
     if (!anyOpen) {
       document.body.classList.remove('modal-scroll-locked');
@@ -15,7 +15,6 @@
   }
 
 // Version Stamp
-console.log('%cMGIT PYQ Hub Version: v2026.11.26-ui-mobile-vercel-cleanup-2%c', 'background: #4f46e5; color: #fff; padding: 2px 6px; border-radius: 4px;', '');
 /**
  * MGIT PYQ Hub - Client Application Logic
  * Adheres strictly to Master Specification & User Requirements:
@@ -58,6 +57,9 @@ console.log('%cMGIT PYQ Hub Version: v2026.11.26-ui-mobile-vercel-cleanup-2%c', 
   const state = {
     currentSubject: null,
     currentMode: null, // 'notes' or 'pyqs'
+    questionDataLoading: false,
+    questionDataSubject: null,
+    filteredQuestions: [],
     notesChapterFilter: 'all',
     selectedYears: null,
     selectedSemesters: null,
@@ -79,11 +81,6 @@ console.log('%cMGIT PYQ Hub Version: v2026.11.26-ui-mobile-vercel-cleanup-2%c', 
     selectedFiles: [],
     homeScrollY: 0,
     scrollMemory: {},
-
-    // Onboarding Walkthrough Tour State
-    currentTourStep: 0,
-    tourActive: false,
-    tourTimers: [],
 
     // AI Chat & Sessions State
     activeChatId: null,
@@ -236,8 +233,6 @@ console.log('%cMGIT PYQ Hub Version: v2026.11.26-ui-mobile-vercel-cleanup-2%c', 
     geminiChatOutput: document.getElementById('geminiChatOutput'),
     geminiQueryForm: document.getElementById('geminiQueryForm'),
     geminiQueryInput: document.getElementById('geminiQueryInput'),
-    animatedPlaceholderTrack: document.getElementById('animatedPlaceholderTrack'),
-    animatedPlaceholderText: document.getElementById('animatedPlaceholderText'),
     geminiSendBtn: document.getElementById('geminiSendBtn'),
     geminiCameraBtn: document.getElementById('geminiCameraBtn'),
     geminiCameraInput: document.getElementById('geminiCameraInput'),
@@ -248,17 +243,6 @@ console.log('%cMGIT PYQ Hub Version: v2026.11.26-ui-mobile-vercel-cleanup-2%c', 
     geminiModeIndicator: document.getElementById('geminiModeIndicator'),
     geminiLivePill: document.getElementById('geminiLivePill'),
     geminiModelLabel: document.getElementById('geminiModelLabel'),
-
-    // Walkthrough Tour Elements
-    tourOverlay: document.getElementById('tourOverlay'),
-    tourSpotlight: document.getElementById('tourSpotlight'),
-    tourTooltip: document.getElementById('tourTooltip'),
-    tourStepBadge: document.getElementById('tourStepBadge'),
-    tourTitle: document.getElementById('tourTitle'),
-    tourDesc: document.getElementById('tourDesc'),
-    tourPrevBtn: document.getElementById('tourPrevBtn'),
-    tourNextBtn: document.getElementById('tourNextBtn'),
-    tourSkipBtn: document.getElementById('tourSkipBtn'),
 
     // Toast
     toastContainer: document.getElementById('toastContainer')
@@ -275,7 +259,7 @@ console.log('%cMGIT PYQ Hub Version: v2026.11.26-ui-mobile-vercel-cleanup-2%c', 
   // Initialization
   // -------------------------------------------------------------
   function init() {
-    localStorage.removeItem('mgit_user_gemini_key');
+    try { localStorage.removeItem('mgit_user_gemini_key'); } catch (_) {}
     initExamSelector();
     updatePracticeButtonsForExam(state.activeExam);
     renderSubjectsGrid();
@@ -283,9 +267,6 @@ console.log('%cMGIT PYQ Hub Version: v2026.11.26-ui-mobile-vercel-cleanup-2%c', 
     loadGeminiChats();
     setupImageAndCameraAttachment();
     setupSpeechRecognition();
-    initAnimatedPlaceholder();
-    initRatingPopup();
-    setupRevisionHintObserver();
   }
 
   // -------------------------------------------------------------
@@ -301,10 +282,9 @@ console.log('%cMGIT PYQ Hub Version: v2026.11.26-ui-mobile-vercel-cleanup-2%c', 
     const subjectKeys = Object.keys(SUBJECTS_DATA);
     subjectKeys.forEach(key => {
       const sub = SUBJECTS_DATA[key];
-      const card = document.createElement('div');
+      const card = document.createElement('button');
       card.className = `subject-card subject-${sub.id.toLowerCase()}`;
-      card.setAttribute('role', 'button');
-      card.setAttribute('tabindex', '0');
+      card.type = 'button';
       card.setAttribute('aria-label', `${sub.shortName} - ${sub.title}`);
       card.setAttribute('data-subject', sub.id);
       card.style.setProperty('--sub-accent', sub.accentColor);
@@ -315,30 +295,23 @@ console.log('%cMGIT PYQ Hub Version: v2026.11.26-ui-mobile-vercel-cleanup-2%c', 
       const nTotal = NOTES_DATA.filter(n => n.subjectId === sub.id && (typeof window.isNoteInScope === 'function' ? window.isNoteInScope(n, examKey) : true)).length;
 
       card.innerHTML = `
-        <div class="subject-card-header-bar">
+        <span class="subject-card-header-bar">
           <span class="subject-exam-tag">${escapeHtml(examConfig.name)}</span>
-        </div>
-        <div class="subject-icon-box" style="background-color: ${sub.bgColor}; color: ${sub.accentColor};">
+        </span>
+        <span class="subject-icon-box" style="background-color: ${sub.bgColor}; color: ${sub.accentColor};">
           <i class="${sub.icon}"></i>
-        </div>
-        <div class="subject-info">
-          <div class="subject-short-name">${escapeHtml(sub.shortName)}</div>
-          <div class="subject-full-title">${escapeHtml(sub.title)}</div>
-          <div class="subject-meta-tags">
+        </span>
+        <span class="subject-info">
+          <span class="subject-short-name">${escapeHtml(sub.shortName)}</span>
+          <span class="subject-full-title">${escapeHtml(sub.title)}</span>
+          <span class="subject-meta-tags">
             <span class="subject-meta-item"><i class="fa-regular fa-file-lines"></i> ${nTotal} Notes</span>
             <span class="subject-meta-item"><i class="fa-brands fa-google-drive"></i> ${sub.paperCount} Papers</span>
-          </div>
-        </div>
+          </span>
+        </span>
       `;
 
       card.addEventListener('click', () => selectSubject(sub));
-      card.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          selectSubject(sub);
-        }
-      });
-
       el.subjectsGrid.appendChild(card);
     });
   }
@@ -350,10 +323,6 @@ console.log('%cMGIT PYQ Hub Version: v2026.11.26-ui-mobile-vercel-cleanup-2%c', 
   // -------------------------------------------------------------
   // Solution Modal & Ask With AI Functions
   // -------------------------------------------------------------
-  let pendingAiQuestion = null;
-  let pendingAskProvider = '';
-  let pendingSolutionContext = '';
-
   function copyTextSynchronous(text) {
     let success = false;
     let ta = null;
@@ -364,7 +333,7 @@ console.log('%cMGIT PYQ Hub Version: v2026.11.26-ui-mobile-vercel-cleanup-2%c', 
       ta.style.left = '-9999px';
       ta.style.top = '0';
       ta.setAttribute('readonly', '');
-      document.body.appendChild(ta);
+      (document.querySelector('dialog[open]') || document.body).appendChild(ta);
       ta.select();
       ta.setSelectionRange(0, 99999);
       success = document.execCommand('copy');
@@ -374,30 +343,7 @@ console.log('%cMGIT PYQ Hub Version: v2026.11.26-ui-mobile-vercel-cleanup-2%c', 
       if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
     }
 
-    // Fire-and-forget on purpose: never await here, or mobile browsers lose
-    // the user gesture and block the navigation that follows.
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      try {
-        const write = navigator.clipboard.writeText(text);
-        if (write && typeof write.catch === 'function') write.catch(() => {});
-        if (!success) success = true;
-      } catch (e) {}
-    }
     return success;
-  }
-
-  function setAskCopyStatus(copied, text) {
-    const strip = document.getElementById('askCopiedStrip');
-    const fallback = document.getElementById('askCopyFallback');
-    const fallbackText = document.getElementById('askCopyFallbackText');
-    if (strip) strip.style.display = copied ? 'flex' : 'none';
-    if (fallback) fallback.style.display = copied ? 'none' : 'block';
-    if (fallbackText && !copied) {
-      fallbackText.value = text;
-      setTimeout(() => {
-        try { fallbackText.focus(); fallbackText.select(); } catch (e) {}
-      }, 50);
-    }
   }
 
   function buildAskWithAiPrompt(q) {
@@ -405,112 +351,61 @@ console.log('%cMGIT PYQ Hub Version: v2026.11.26-ui-mobile-vercel-cleanup-2%c', 
     const subName = sub ? sub.title : (q.subjectId || 'Computer Science');
     const subCode = sub ? sub.shortName : (q.subjectId || 'CSE');
     const unit = q.chapter || 1;
-    const marks = Number(q.marks) === 1 ? 2 : (Number(q.marks) || 2);
+    const marks = Number(q.marks) || 2;
     
-    // Strip HTML from question text and collapse whitespace
-    let cleanQ = (q.question || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-
-    const rawPrompt = `Question (${marks} Marks):
-${cleanQ}
-
-Subject: ${subName} (${subCode}) | Unit: ${unit}
-
-Instructions for complete examination answer:
-- Provide an accurate, comprehensive, and well-structured university examination solution.
-- Tailor the explanation depth, detail, and length strictly according to ${marks} marks.
-- Include formal definitions, step-by-step mathematical working/derivations or algorithms.
-- Include a clear concrete worked example to illustrate the principle.
-- Include an ASCII or Mermaid diagram, schematic, or comparison table if relevant.
-- State the final result or concluding principle clearly.`;
-
-    return (pendingSolutionContext
-      ? rawPrompt + `\n\nContext from the app's saved answer (continue from it):\n${pendingSolutionContext.slice(0, 1200)}`
-      : rawPrompt).slice(0, 3500);
+    const cleanQ = cleanHumanFriendlyQuestion(q.question || '');
+    const rawPrompt = [
+      'Question (' + marks + ' marks): ' + cleanQ,
+      'Subject: ' + subName + ' (' + subCode + '), Unit ' + unit,
+      'Write an exam answer suited to the marks. Show the steps when a calculation is needed.'
+    ].join('\n\n');
+    return rawPrompt.slice(0, 3500);
   }
 
   function openAskWithModal(q) {
-    pendingAiQuestion = q;
+    if (!q) return;
+    const modal = document.getElementById('askWithModal');
     const promptText = buildAskWithAiPrompt(q);
+    const chatgpt = document.getElementById('askOptionChatgpt');
+    const gemini = document.getElementById('askOptionGemini');
+    const promptField = document.getElementById('askCopyFallbackText');
+    const copyButton = document.getElementById('askCopyFallbackBtn');
+    const builtin = document.getElementById('askOptionBuiltin');
+    const status = document.getElementById('askCopyStatus');
+    promptField.value = promptText;
+    status.textContent = '';
+    chatgpt.href = 'https://chatgpt.com/?q=' + encodeURIComponent(promptText);
+    modal.showModal();
+    lockModalScroll();
 
-    // 1. Copy immediately and synchronously on tap
-    const copyOk = copyTextSynchronous(promptText);
-    setAskCopyStatus(copyOk, promptText);
-    showToast(copyOk ? '✓ Question copied to clipboard' : "Couldn't copy automatically — select the text below", { duration: 2400 });
-
-    // 2. Configure ChatGPT
-    const chatgptAnchor = document.getElementById('askOptionChatgpt');
-    if (chatgptAnchor) {
-      const chatgptUrl = `https://chatgpt.com/?q=${encodeURIComponent(promptText)}`;
-      chatgptAnchor.href = chatgptUrl.length <= 6000 ? chatgptUrl : 'https://chatgpt.com/';
-      chatgptAnchor.onclick = () => {
-        copyTextSynchronous(promptText);
-        pendingAskProvider = 'ChatGPT';
-        showToast('✓ Question copied to clipboard! Opening ChatGPT...', { duration: 2500 });
-      };
+    async function copyPrompt() {
+      try {
+        await writeClipboardText(promptText);
+        status.textContent = 'Question copied. Paste it in your AI app.';
+      } catch {
+        status.textContent = 'Select and copy the question below.';
+        promptField.hidden = false;
+        promptField.focus();
+        promptField.select();
+      }
     }
-
-    // 3. Configure Gemini
-    const geminiAnchor = document.getElementById('askOptionGemini');
-    if (geminiAnchor) {
-      geminiAnchor.href = 'https://gemini.google.com/app';
-      geminiAnchor.onclick = () => {
-        copyTextSynchronous(promptText);
-        pendingAskProvider = 'Gemini';
-        showToast('✓ Question copied to clipboard! Opening Google Gemini...', { duration: 3000 });
-      };
-    }
-
-    // 4. Configure In-Built AI Assistant
-    const builtinBtn = document.getElementById('askOptionBuiltin');
-    if (builtinBtn) {
-      builtinBtn.onclick = () => {
-        closeAskWithModal();
-        closeSolutionModal();
-        openGeminiModal();
-        if (el.geminiQueryInput) {
-          el.geminiQueryInput.value = promptText;
-          el.geminiQueryInput.dispatchEvent(new Event('input'));
-          el.geminiQueryInput.focus();
-          const end = el.geminiQueryInput.value.length;
-          try { el.geminiQueryInput.setSelectionRange(end, end); } catch (e) {}
-        }
-      };
-    }
-
-    // 5. Manual fallback if the browser refused copy
-    const fallbackBtn = document.getElementById('askCopyFallbackBtn');
-    if (fallbackBtn) {
-      fallbackBtn.onclick = () => {
-        const fallbackText = document.getElementById('askCopyFallbackText');
-        if (!fallbackText) return;
-        fallbackText.focus();
-        fallbackText.select();
-        let ok = false;
-        try { ok = document.execCommand('copy'); } catch (e) {}
-        if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(fallbackText.value).catch(() => {});
-          ok = true;
-        }
-        setAskCopyStatus(ok, fallbackText.value);
-        if (ok) showToast('✓ Question copied to clipboard', { duration: 2000 });
-      };
-    }
-
-    // 6. Open modal with scroll locking
-    const modal = document.getElementById('askWithModal');
-    if (modal) {
-      modal.style.display = 'flex';
-      modal.style.zIndex = '100005';
-      lockModalScroll();
-      const closeBtn = document.getElementById('closeAskWithModalBtn');
-      if (closeBtn) closeBtn.focus();
-    }
-  }
-
-  function closeAskWithModal() {
-    const modal = document.getElementById('askWithModal');
-    if (modal) modal.style.display = 'none';
-    unlockModalScroll();
+    promptField.hidden = true;
+    copyButton.onclick = copyPrompt;
+    // Keep navigation on the original click so mobile popup blockers allow it.
+    gemini.onclick = copyPrompt;
+    builtin.onclick = () => {
+      if (state.aiBusy) {
+        status.textContent = 'An answer is already being generated. Try again when it finishes.';
+        return;
+      }
+      modal.close();
+      closeSolutionModal();
+      if (el.questionModal?.style.display === 'flex') closeQuestionModal();
+      openGeminiModal();
+      if (state.geminiChats.find(chat => chat.id === state.activeChatId)?.messages?.length) createNewGeminiChat();
+      clearImagePreview();
+      handleGeminiQuery(promptText);
+    };
   }
 
   const solutionsCache = {};
@@ -553,6 +448,7 @@ Instructions for complete examination answer:
       if (!solutionsInFlight[subId]) {
         solutionsInFlight[subId] = fetch(`data/solutions/${subId}.json`)
           .then(res => {
+            if (res.status === 404) return {};
             if (res.ok) return res.json();
             throw new Error(`HTTP ${res.status}`);
           })
@@ -845,7 +741,7 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
         if (accordion) {
           const header = accordion.querySelector('.chapter-accordion-header');
           if (header) header.focus();
-          accordion.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          accordion.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'nearest' });
         }
       });
     }
@@ -853,9 +749,6 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
 
   function selectSubject(sub, options) {
     const opts = options || {};
-    // Leaving the subject list pauses the revision hint instead of letting its
-    // countdown continue behind the subject page.
-    pauseRevisionHint();
     if (!opts.fromHistory && (!state.currentSubject || state.currentSubject.id !== sub.id)) {
       state.homeScrollY = window.scrollY || 0;
       pushAppState('subject', { exam: state.activeExam, subject: sub.id });
@@ -863,6 +756,9 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
     state.currentSubject = sub;
     state.currentView = 'subject';
     state.currentMode = null;
+    state.questionDataLoading = false;
+    state.questionDataSubject = null;
+    state.filteredQuestions = [];
     state.notesChapterFilter = 'all';
 
     // Reset PYQ filters when moving to a different subject
@@ -898,12 +794,15 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
     // are always shown in full; only PYQs are scoped to the active exam.
     const examKey = state.activeExam || 'sem';
     const allNotes = NOTES_DATA.filter(n => n.subjectId === sub.id && (typeof window.isNoteInScope === 'function' ? window.isNoteInScope(n, examKey) : true));
-    const scopedQuestions = QUESTIONS_DATABASE.filter(q => q.subjectId === sub.id && (!window.isItemInScope || window.isItemInScope(q, examKey)));
+    const questionCounts = sub.questionCountsByExam || {};
+    const scopedQuestionCount = Number.isFinite(Number(questionCounts[examKey]))
+      ? Number(questionCounts[examKey])
+      : (Number(sub.questionCount) || 0);
     if (el.modeNotesCountText) {
       el.modeNotesCountText.textContent = `${allNotes.length} Note${allNotes.length === 1 ? '' : 's'}`;
     }
     if (el.modePyqsCountText) {
-      el.modePyqsCountText.textContent = `${scopedQuestions.length} PYQ${scopedQuestions.length === 1 ? '' : 's'}`;
+      el.modePyqsCountText.textContent = `${scopedQuestionCount} PYQ${scopedQuestionCount === 1 ? '' : 's'}`;
     }
 
     // Show Mode Selector first — do not show notes or questions immediately
@@ -990,7 +889,49 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
         el.topDriveBtn.href = state.currentSubject.pyqsUrl;
       }
       updateTopDriveBtnLabel();
-      renderPyqsDivision();
+
+      const subjectId = state.currentSubject.id;
+      const questionList = el.chapterAccordionsContainer;
+      state.questionDataSubject = subjectId;
+      state.questionDataLoading = true;
+      if (el.pyqsDivisionBox) el.pyqsDivisionBox.setAttribute('aria-busy', 'true');
+      if (questionList) {
+        questionList.innerHTML = `
+          <div class="notes-reader-loading" role="status" aria-live="polite">
+            <i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i>
+            <span>Loading question bank…</span>
+          </div>`;
+      }
+
+      const loadQuestions = typeof window.ensureSubjectQuestionData === 'function'
+        ? window.ensureSubjectQuestionData(subjectId)
+        : Promise.resolve();
+
+      loadQuestions.then(() => {
+        if (state.questionDataSubject !== subjectId) return;
+        state.questionDataLoading = false;
+        if (state.currentSubject?.id !== subjectId || state.currentMode !== 'pyqs') return;
+        if (el.pyqsDivisionBox) el.pyqsDivisionBox.setAttribute('aria-busy', 'false');
+        renderPyqsDivision();
+      }).catch(() => {
+        if (state.questionDataSubject !== subjectId) return;
+        state.questionDataLoading = false;
+        if (state.currentSubject?.id !== subjectId || state.currentMode !== 'pyqs') return;
+        if (el.pyqsDivisionBox) el.pyqsDivisionBox.setAttribute('aria-busy', 'false');
+        if (!questionList) return;
+        const driveUrl = state.currentSubject.pyqsUrl || state.currentSubject.driveUrl || DRIVE_ROOT_URL;
+        questionList.innerHTML = `
+          <div class="empty-state-box" role="alert" style="padding: 22px; margin: 8px 0;">
+            <div class="empty-state-title">Could not load this question bank</div>
+            <div class="empty-state-sub">Check your connection and try again. The original papers are still available in Google Drive.</div>
+            <div class="empty-notes-actions">
+              <button type="button" class="btn-action-primary" id="retryQuestionBankBtn">Try again</button>
+              <a class="btn-secondary-flat" href="${escapeHtml(driveUrl)}" target="_blank" rel="noopener noreferrer">Open Drive folder</a>
+            </div>
+          </div>`;
+        const retryButton = document.getElementById('retryQuestionBankBtn');
+        if (retryButton) retryButton.addEventListener('click', showPyqsView);
+      });
     }
     updateBreadcrumb();
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
@@ -1126,18 +1067,12 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
     const quizBtn = document.getElementById('quizTimeQuizBtn');
     const flashBtn = document.getElementById('quizTimeFlashBtn');
     const funTitle = document.querySelector('.practice-fun-title');
-    const funHook = document.querySelector('.practice-fun-hook');
-    const funSub = document.querySelector('.practice-fun-sub');
-    const hintTag = document.querySelector('.practice-hint-tag span');
     const modeQuiz = document.getElementById('modeCardQuiz');
     const modeFcTitle = document.querySelector('#modeCardFlashcards .practice-mode-name');
 
     if (examId === 'sem') {
       if (quizBtn) quizBtn.style.display = 'none';
       if (funTitle) funTitle.textContent = 'Fast Recap';
-      if (funHook) funHook.textContent = 'Revise key concepts, definitions & formulas rapidly.';
-      if (funSub) funSub.textContent = 'Master high-yield theory, theorems & recurring patterns across all 5 units.';
-      if (hintTag) hintTag.textContent = 'Fast-track revision with flashcards for your ongoing semester end exam';
       if (flashBtn) {
         flashBtn.innerHTML = `
           <span class="quiz-choice-icon"><i class="fa-solid fa-bolt"></i></span>
@@ -1150,9 +1085,6 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
     } else {
       if (quizBtn) quizBtn.style.display = 'flex';
       if (funTitle) funTitle.textContent = 'Quiz Time';
-      if (funHook) funHook.textContent = 'Learn it. Play it. Remember it.';
-      if (funSub) funSub.textContent = 'Covers fundamentals, MCQs, fill in the blanks, formulas & more, in an interactive way.';
-      if (hintTag) hintTag.textContent = 'Practice with interactive quiz games to memorize your fundamentals';
       if (flashBtn) {
         flashBtn.innerHTML = `
           <span class="quiz-choice-icon"><i class="fa-solid fa-layer-group"></i></span>
@@ -1204,21 +1136,9 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
       el.subjectsSection.style.display = 'block';
     }
 
-    // If instructed or coming from card click, hide the hero selector but
-    // deliberately stay at the top of the page. The revision hint toast tells
-    // students that Quiz Time is further down.
     if (navigateToSubjects) {
       if (el.examSelectorSection) el.examSelectorSection.style.display = 'none';
       window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-      if (!opts.fromHistory) {
-        if (!localStorage.getItem(TOUR_STORAGE_KEY)) {
-          // First visit: the tour itself introduces Quiz Time, so skip the
-          // "scroll down" toast and let the tour guide the screen.
-          window.setTimeout(() => maybeStartTourAfterCategoryPick(), 900);
-        } else {
-          window.setTimeout(() => showRevisionHintToast(), 450);
-        }
-      }
     }
 
     // Re-render subjects grid to reflect new exam unit scope tags and counts
@@ -1267,11 +1187,10 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
       pushAppState('home');
     }
     state.currentView = 'home';
-    pauseRevisionHint();
 
     if (el.examSelectorSection) {
       el.examSelectorSection.style.display = 'block';
-      if (!opts.noScroll) el.examSelectorSection.scrollIntoView({ behavior: 'smooth' });
+      if (!opts.noScroll) el.examSelectorSection.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     }
     if (el.examActiveBanner) {
       el.examActiveBanner.style.display = 'none';
@@ -1310,12 +1229,6 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
       const examId = card.getAttribute('data-exam-id');
       card.addEventListener('click', () => {
         setExam(examId, true);
-      });
-      card.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          setExam(examId, true);
-        }
       });
     });
 
@@ -1368,7 +1281,6 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
     el.subjectsSection.style.display = 'block';
     if (el.practiceFunDivision) el.practiceFunDivision.style.display = 'block';
     if (el.examActiveBanner) el.examActiveBanner.style.display = 'flex';
-    resumeRevisionHint();
     updateFooterAttribution();
 
     updateBreadcrumb();
@@ -1449,7 +1361,7 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
     if (mainRow) mainRow.setAttribute('aria-expanded', 'false');
 
     if (mainRow) {
-      mainRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      mainRow.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'nearest' });
     }
   }
 
@@ -1698,7 +1610,9 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
             ? 'https://drive.google.com/drive/folders/186QkqSUssu2X8rcUtet0YGgh1YIcVziR'
             : (subId === 'SE'
               ? 'https://drive.google.com/drive/folders/1xa0RAH4SOgujfOH784T5BhVQdS7IBv01'
-              : 'https://drive.google.com/drive/folders/1SIdYzFzxSrILh9REOUlz6cRV5K7P1AH-')));
+              : (subId === 'IE'
+                ? 'https://drive.google.com/drive/folders/1ilOrFYsuYoVViTHv6kfAHDHX1T45hh2i'
+                : 'https://drive.google.com/drive/folders/1SIdYzFzxSrILh9REOUlz6cRV5K7P1AH-'))));
 
       tejaWrapper.innerHTML = `
         <div class="teja-main-row" id="tejaMainRow" role="button" tabindex="0" aria-expanded="${isMainOpen}">
@@ -1739,15 +1653,22 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
         // Find normal note and question bank for this unit
         let uNormalNote = tejaNotes.find(n => {
           const ch = Number(n.chapter);
-          return ch === u && !n.id.includes('QB') && !n.id.includes('CRASH');
+          return ch === u &&
+            !n.id.includes('QB') &&
+            !n.id.includes('CRASH') &&
+            !n.id.includes('-PASS') &&
+            !n.id.includes('-REV') &&
+            !n.id.includes('-NOTES') &&
+            !n.id.includes('-PARTA') &&
+            !n.id.includes('-QSRC');
         });
         let uQbNote = tejaNotes.find(n => {
           const ch = Number(n.chapter);
           return ch === u && (n.id.includes('QB') || (n.fileName || '').toLowerCase().includes('question bank'));
         });
 
-        // Fallback for COA, DBMS, SE: assign comprehensive Question Bank if no unit-specific QB
-        if (!uQbNote && (subId === 'COA' || subId === 'DBMS' || subId === 'SE')) {
+        // Fallback for COA, DBMS, SE, IE: assign comprehensive Question Bank if no unit-specific QB
+        if (!uQbNote && (subId === 'COA' || subId === 'DBMS' || subId === 'SE' || subId === 'IE')) {
           uQbNote = tejaNotes.find(n => n.id === `NOTE-${subId}-TEJA-QB`);
         }
 
@@ -1766,7 +1687,7 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
               <span class="teja-chapter-name">${escapeHtml(uTitle)}</span>
             </div>
             <div class="teja-chapter-right">
-              <span class="teja-chapter-count">${unitNotesList.length} Notes</span>
+              <span class="teja-chapter-count">${unitNotesList.length} Note${unitNotesList.length === 1 ? '' : 's'}</span>
               <i class="fa-solid fa-chevron-down teja-chapter-chevron"></i>
             </div>
           </div>
@@ -1816,6 +1737,15 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
           const notesNote = tejaNotes.find(n => n.id === 'NOTE-SE-TEJA-NOTES');
           const qbNote = tejaNotes.find(n => n.id === 'NOTE-SE-TEJA-QB');
           semNotes = [passNote, revNote, notesNote, qbNote].filter(Boolean);
+          semTitle = 'Semester Crash Pack &amp; Special Materials';
+        } else if (subId === 'IE') {
+          const passNote = tejaNotes.find(n => n.id === 'NOTE-IE-TEJA-PASS');
+          const revNote = tejaNotes.find(n => n.id === 'NOTE-IE-TEJA-REV');
+          const partANote = tejaNotes.find(n => n.id === 'NOTE-IE-TEJA-PARTA');
+          const notesNote = tejaNotes.find(n => n.id === 'NOTE-IE-TEJA-NOTES');
+          const qbNote = tejaNotes.find(n => n.id === 'NOTE-IE-TEJA-QB');
+          const qsrcNote = tejaNotes.find(n => n.id === 'NOTE-IE-TEJA-QSRC');
+          semNotes = [passNote, revNote, partANote, notesNote, qbNote, qsrcNote].filter(Boolean);
           semTitle = 'Semester Crash Pack &amp; Special Materials';
         }
 
@@ -1978,35 +1908,30 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
   // In-site Notes Reader (extracted text + OCR)
   // -------------------------------------------------------------
   const notesReaderState = {
-    promise: null,
     currentId: null,
     searchTimer: null
   };
+  const noteDataRequests = new Map();
 
-  function loadNotesContentScript() {
-    if (window.NOTES_CONTENT) return Promise.resolve(window.NOTES_CONTENT);
-    if (notesReaderState.promise) return notesReaderState.promise;
-
-    notesReaderState.promise = new Promise((resolve, reject) => {
+  function loadNoteData(src, globalName) {
+    if (window[globalName]) return Promise.resolve(window[globalName]);
+    if (noteDataRequests.has(src)) return noteDataRequests.get(src);
+    const request = new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = 'notes-content.js';
-      script.async = true;
+      script.src = src;
       script.onload = () => {
-        if (window.NOTES_CONTENT) {
-          resolve(window.NOTES_CONTENT);
-        } else {
-          notesReaderState.promise = null;
-          reject(new Error('Notes content did not initialise'));
-        }
+        script.remove();
+        if (window[globalName]) resolve(window[globalName]);
+        else reject(new Error('Note data unavailable'));
       };
       script.onerror = () => {
-        notesReaderState.promise = null;
-        reject(new Error('Could not load notes content'));
+        script.remove();
+        reject(new Error('Could not load notes'));
       };
       document.head.appendChild(script);
-    });
-
-    return notesReaderState.promise;
+    }).finally(() => noteDataRequests.delete(src));
+    noteDataRequests.set(src, request);
+    return request;
   }
 
   function escapeRegExp(str) {
@@ -2041,7 +1966,7 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
     if (el.notesReaderWarning) el.notesReaderWarning.hidden = true;
     el.notesReaderSearch.value = '';
     el.notesReaderSearchCount.textContent = '';
-    if (el.notesReaderSearch) el.notesReaderSearch.placeholder = 'Search this summary...';
+    if (el.notesReaderSearch) el.notesReaderSearch.placeholder = 'Search this summary…';
     if (el.notesReaderFooterMeta) el.notesReaderFooterMeta.textContent = 'Structured academic summary';
     el.notesReaderModal.style.display = 'flex';
     document.body.classList.add('notes-reader-open');
@@ -2056,39 +1981,44 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
     el.notesReaderBody.innerHTML = `
       <div class="notes-reader-loading">
         <i class="fa-solid fa-circle-notch fa-spin"></i>
-        <span>Loading summary...</span>
+        <span>Loading summary…</span>
       </div>`;
+    el.notesReaderBody.setAttribute('aria-busy', 'true');
     el.notesReaderBody.scrollTop = 0;
 
-    loadNotesContentScript()
-      .then(content => {
+    const showUnavailableNote = () => {
+      if (notesReaderState.currentId !== noteId) return;
+      el.notesReaderBody.setAttribute('aria-busy', 'false');
+      el.notesReaderBody.innerHTML = `
+        <div class="notes-reader-loading">
+          <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
+          <span>No extracted preview is available for this note yet.</span>
+          <a href="${driveLink}" target="_blank" rel="noopener noreferrer" class="notes-reader-drive">Open original PDF</a>
+        </div>`;
+    };
+
+    loadNoteData('notes-summaries.js', 'NOTE_SUMMARIES')
+      .catch(() => null)
+      .then(async summaries => {
         if (notesReaderState.currentId !== noteId) return;
-        const entry = content && content[noteId];
-        const summary = (window.NOTE_SUMMARIES || {})[noteId];
-        if (summary) {
-          renderNoteSummary(summary, driveLink, pageCountNum);
+        if (summaries?.[noteId]) {
+          renderNoteSummary(summaries[noteId], driveLink, pageCountNum);
           return;
         }
-        if (!entry || !Array.isArray(entry.pages) || entry.pages.length === 0) {
-          el.notesReaderBody.innerHTML = `
-            <div class="notes-reader-loading">
-              <i class="fa-regular fa-file-lines"></i>
-              <span>No extracted text is available for this note yet.</span>
-              <a href="${driveLink}" target="_blank" rel="noopener noreferrer" class="notes-reader-drive">Open original</a>
-            </div>`;
-          return;
+        if (index) {
+          const entries = await loadNoteData('notes-content.js', 'NOTES_CONTENT');
+          if (notesReaderState.currentId !== noteId) return;
+          if (entries[noteId]) {
+            el.notesReaderBody.setAttribute('aria-busy', 'false');
+            el.notesReaderSearch.placeholder = 'Search this note…';
+            el.notesReaderFooterMeta.textContent = 'Extracted from the original note';
+            renderNotesReaderEntry(entries[noteId], driveLink);
+            return;
+          }
         }
-        renderNotesReaderEntry(entry, driveLink);
+        showUnavailableNote();
       })
-      .catch(() => {
-        if (notesReaderState.currentId !== noteId) return;
-        el.notesReaderBody.innerHTML = `
-          <div class="notes-reader-loading">
-            <i class="fa-solid fa-triangle-exclamation"></i>
-            <span>Could not load the extracted notes. Check your connection and try again.</span>
-            <a href="${driveLink}" target="_blank" rel="noopener noreferrer" class="notes-reader-drive">Open original</a>
-          </div>`;
-      });
+      .catch(showUnavailableNote);
   }
 
   function renderNotesReaderEntry(entry, driveLink) {
@@ -2172,6 +2102,7 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
   }
 
   function renderNoteSummary(summary, driveLink, verifiedPageCount) {
+    el.notesReaderBody.setAttribute('aria-busy', 'false');
     const topics = Array.isArray(summary.topics) ? summary.topics : [];
     const mustKnow = Array.isArray(summary.mustKnow)
       ? summary.mustKnow
@@ -2343,7 +2274,7 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
     if (first) {
       first.classList.add('notes-hit-active');
       if (typeof first.scrollIntoView === 'function') {
-        first.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        first.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
       }
     }
 
@@ -2497,7 +2428,7 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
   }
 
   function updateApplyFilterCount() {
-    if (!el.applyFilterCountText || !state.currentSubject) return;
+    if (!el.applyFilterCountText || !state.currentSubject || state.questionDataLoading) return;
     const examKey = state.activeExam || 'sem';
     const allSubQuestions = QUESTIONS_DATABASE.filter(q =>
       q.subjectId === state.currentSubject.id && (!window.isItemInScope || window.isItemInScope(q, examKey))
@@ -2591,6 +2522,8 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
 
   function renderPyqsDivision() {
     if (!el.chapterAccordionsContainer || !state.currentSubject) return;
+    if (state.questionDataLoading || state.currentMode !== 'pyqs') return;
+    if (el.pyqsDivisionBox) el.pyqsDivisionBox.setAttribute('aria-busy', 'false');
     el.chapterAccordionsContainer.innerHTML = '';
 
     const sub = state.currentSubject;
@@ -2639,8 +2572,8 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
       el.pyqCountBanner.textContent = `Showing ${filteredQuestions.length} question${filteredQuestions.length === 1 ? '' : 's'} · ${examConfig.unitsLabel || 'Units 1–5'}${filterLabel}`;
     }
 
-    // Check if all chapters are expanded
-    updateToggleAllButtonState();
+    state.filteredQuestions = [];
+    chapterRenderers.clear();
 
     // Render in-scope Chapter Accordions
     for (let i = 0; i < inScopeChapters.length; i++) {
@@ -2693,112 +2626,109 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
         }
       });
 
-      // Populate questions inside this chapter body
-      const listEl = card.querySelector('#chapterQuestionsList-' + ch);
-      if (chQuestions.length === 0) {
-        const emptyTitle = chTotalAll === 0
-          ? `No in-scope questions in Unit ${ch} for ${examConfig.name}`
-          : `No questions matching current filters in Unit ${ch}`;
-        const emptyCopy = chTotalAll === 0
-          ? 'The bank has no question confidently mapped to this unit for the selected exam. View Semester End for full semester syllabus coverage, or report a missing mapping.'
-          : `Total ${chTotalAll} authentic questions available in this chapter. Try selecting "All Years" or "All Questions".`;
-        listEl.innerHTML = `
-          <div class="empty-state-box" style="padding: 18px; margin: 6px 0;">
-            <div class="empty-state-title" style="font-size: 13.5px;">${escapeHtml(emptyTitle)}</div>
-            <div class="empty-state-sub" style="font-size: 12px;">${escapeHtml(emptyCopy)}</div>
-          </div>
-        `;
-      } else {
-        // Sort by frequency descending, then by year
-        chQuestions.sort((a, b) => (b.frequency || 0) - (a.frequency || 0));
+      // Keep hundreds of hidden question cards out of the DOM until this unit opens.
+      const sortedQuestions = chQuestions.sort((a, b) =>
+        a.part.localeCompare(b.part) || (b.frequency || 0) - (a.frequency || 0)
+      );
+      state.filteredQuestions.push(...sortedQuestions);
+      state.expandedChapters[ch] = isExpanded;
+      chapterRenderers.set(ch, () => {
+        const listEl = card.querySelector('#chapterQuestionsList-' + ch);
+        if (chQuestions.length === 0) {
+          const emptyTitle = chTotalAll === 0
+            ? `No in-scope questions in Unit ${ch} for ${examConfig.name}`
+            : `No questions matching current filters in Unit ${ch}`;
+          const emptyCopy = chTotalAll === 0
+            ? 'The bank has no question confidently mapped to this unit for the selected exam. View Semester End for full semester syllabus coverage, or report a missing mapping.'
+            : `Total ${chTotalAll} authentic questions available in this chapter. Try selecting "All Years" or "All Questions".`;
+          listEl.innerHTML = `
+            <div class="empty-state-box" style="padding: 18px; margin: 6px 0;">
+              <div class="empty-state-title" style="font-size: 13.5px;">${escapeHtml(emptyTitle)}</div>
+              <div class="empty-state-sub" style="font-size: 12px;">${escapeHtml(emptyCopy)}</div>
+            </div>
+          `;
+        } else {
+          const partAQuestions = chQuestions.filter(q => q.part === 'A');
+          const partBQuestions = chQuestions.filter(q => q.part === 'B');
 
-        const partAQuestions = chQuestions.filter(q => q.part === 'A');
-        const partBQuestions = chQuestions.filter(q => q.part === 'B');
+          if (partAQuestions.length > 0) {
+            const secTitleA = document.createElement('div');
+            secTitleA.className = 'chapter-part-section-title';
+            secTitleA.innerHTML = '<i class="fa-solid fa-pen-fancy"></i> Part A — ' + escapeHtml(getPartMarksSummary(partAQuestions));
+            listEl.appendChild(secTitleA);
 
-        if (partAQuestions.length > 0) {
-          const secTitleA = document.createElement('div');
-          secTitleA.className = 'chapter-part-section-title';
-          secTitleA.innerHTML = '<i class="fa-solid fa-pen-fancy"></i> Part A — ' + escapeHtml(getPartMarksSummary(partAQuestions));
-          listEl.appendChild(secTitleA);
+            partAQuestions.forEach(q => {
+              listEl.appendChild(createQuestionCardElement(q));
+            });
+          }
 
-          partAQuestions.forEach(q => {
-            listEl.appendChild(createQuestionCardElement(q));
+          if (partBQuestions.length > 0) {
+            const secTitleB = document.createElement('div');
+            secTitleB.className = 'chapter-part-section-title';
+            secTitleB.innerHTML = '<i class="fa-solid fa-book-open"></i> Part B — ' + escapeHtml(getLongMarksSummary(partBQuestions));
+            listEl.appendChild(secTitleB);
+
+            partBQuestions.forEach(q => {
+              listEl.appendChild(createQuestionCardElement(q));
+            });
+          }
+
+          const collapseBtn = document.createElement('button');
+          collapseBtn.type = 'button';
+          collapseBtn.className = 'chapter-collapse-btn';
+          collapseBtn.innerHTML = `<i class="fa-solid fa-chevron-up" aria-hidden="true"></i> Collapse Unit ${ch}`;
+          collapseBtn.addEventListener('click', () => {
+            if (state.expandedChapters[ch]) toggleChapterAccordion(ch);
+            card.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
           });
+          listEl.appendChild(collapseBtn);
         }
 
-        if (partBQuestions.length > 0) {
-          const secTitleB = document.createElement('div');
-          secTitleB.className = 'chapter-part-section-title';
-          secTitleB.innerHTML = '<i class="fa-solid fa-book-open"></i> Part B — ' + escapeHtml(getLongMarksSummary(partBQuestions));
-          listEl.appendChild(secTitleB);
-
-          partBQuestions.forEach(q => {
-            listEl.appendChild(createQuestionCardElement(q));
-          });
-        }
-
-        const collapseBtn = document.createElement('button');
-        collapseBtn.type = 'button';
-        collapseBtn.className = 'chapter-collapse-btn';
-        collapseBtn.innerHTML = `<i class="fa-solid fa-chevron-up" aria-hidden="true"></i> Collapse Unit ${ch}`;
-        collapseBtn.addEventListener('click', () => {
-          if (state.expandedChapters[ch]) toggleChapterAccordion(ch);
-          card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-        listEl.appendChild(collapseBtn);
-      }
-
+      });
+      if (isExpanded) populateChapter(ch);
       el.chapterAccordionsContainer.appendChild(card);
     }
-  }
-
-  function toggleChapterAccordion(ch) {
-    state.expandedChapters[ch] = !state.expandedChapters[ch];
-    const card = document.getElementById('chapterAccordion-' + ch);
-    if (!card) return;
-    const body = card.querySelector('.chapter-accordion-body');
-    const header = card.querySelector('.chapter-accordion-header');
-    const isNowOpen = state.expandedChapters[ch];
-
-    if (isNowOpen) {
-      card.classList.add('open');
-      if (body) body.style.display = 'block';
-      if (header) header.setAttribute('aria-expanded', 'true');
-    } else {
-      card.classList.remove('open');
-      if (body) body.style.display = 'none';
-      if (header) header.setAttribute('aria-expanded', 'false');
-    }
-
     updateToggleAllButtonState();
   }
 
-  function toggleAllChapters() {
-    const allOpen = [1, 2, 3, 4, 5].every(ch => state.expandedChapters[ch]);
-    const newState = !allOpen;
-    for (let ch = 1; ch <= 5; ch++) {
-      state.expandedChapters[ch] = newState;
-      const card = document.getElementById('chapterAccordion-' + ch);
-      if (card) {
-        const body = card.querySelector('.chapter-accordion-body');
-        const header = card.querySelector('.chapter-accordion-header');
-        if (newState) {
-          card.classList.add('open');
-          if (body) body.style.display = 'block';
-          if (header) header.setAttribute('aria-expanded', 'true');
-        } else {
-          card.classList.remove('open');
-          if (body) body.style.display = 'none';
-          if (header) header.setAttribute('aria-expanded', 'false');
-        }
-      }
+  const chapterRenderers = new Map();
+  function populateChapter(ch) {
+    const render = chapterRenderers.get(ch);
+    if (render) {
+      render();
+      chapterRenderers.delete(ch);
     }
+  }
+
+  function setChapterExpanded(ch, open) {
+    const card = document.getElementById('chapterAccordion-' + ch);
+    if (!card) return;
+    if (open) populateChapter(ch);
+    state.expandedChapters[ch] = open;
+    card.classList.toggle('open', open);
+    card.querySelector('.chapter-accordion-body').style.display = open ? 'block' : 'none';
+    card.querySelector('.chapter-accordion-header').setAttribute('aria-expanded', String(open));
+  }
+
+  function toggleChapterAccordion(ch) {
+    setChapterExpanded(ch, !state.expandedChapters[ch]);
+    updateToggleAllButtonState();
+  }
+
+  function visibleChapters() {
+    return window.getInScopeChapters ? window.getInScopeChapters(state.activeExam || 'sem') : [1, 2, 3, 4, 5];
+  }
+
+  function toggleAllChapters() {
+    const chapters = visibleChapters();
+    const open = !chapters.every(ch => state.expandedChapters[ch]);
+    chapters.forEach(ch => setChapterExpanded(ch, open));
     updateToggleAllButtonState();
   }
 
   function updateToggleAllButtonState() {
     if (!el.toggleAllChaptersText) return;
-    const allOpen = [1, 2, 3, 4, 5].every(ch => state.expandedChapters[ch]);
+    const allOpen = visibleChapters().every(ch => state.expandedChapters[ch]);
     el.toggleAllChaptersText.textContent = allOpen ? 'Collapse All' : 'Expand All';
   }
 
@@ -2853,6 +2783,7 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
             <i class="fa-solid fa-book-open"></i>
             <span>View Solution</span>
           </button>
+          <button type="button" class="btn-q-ask"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Ask with AI</button>
         </div>
       </div>
     `;
@@ -2860,6 +2791,7 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
     const header = row.querySelector('.q-compact-header');
     const drawer = row.querySelector('.q-compact-drawer');
     const solBtn = row.querySelector('.btn-q-solution');
+    row.querySelector('.btn-q-ask').addEventListener('click', () => openAskWithModal(q));
 
     function toggleDrawer(e) {
       if (e) e.stopPropagation();
@@ -3277,7 +3209,7 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
             userMsg.className = 'user-msg';
             let imgHtml = '';
             if (msg.image) {
-              imgHtml = `<img src="${msg.image}" class="msg-attached-img" alt="Attached study image">`;
+              imgHtml = `<img src="${escapeHtml(msg.image)}" class="msg-attached-img" alt="Attached study image">`;
             }
             userMsg.innerHTML = `${imgHtml}<span>${escapeHtml(msg.text)}</span>`;
             el.geminiChatOutput.appendChild(userMsg);
@@ -3325,9 +3257,10 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
       el.geminiCameraInput.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        if (file.type.startsWith('image/')) {
-          if (file.size > 10 * 1024 * 1024) {
-            showToast('Image size exceeds 10MB limit. Please upload a smaller image.');
+        clearImagePreview();
+        if (['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+          if (!file.size || file.size > 3_000_000) {
+            showToast('Choose a JPEG, PNG, or WebP image up to 3 MB.');
             return;
           }
           const reader = new FileReader();
@@ -3343,13 +3276,10 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
             if (el.geminiImagePreviewStrip) el.geminiImagePreviewStrip.style.display = 'flex';
             showToast('File attached. Ready to send to the AI assistant.');
           };
+          reader.onerror = () => showToast('Could not read this image. Please choose it again.');
           reader.readAsDataURL(file);
         } else {
-          showToast(`Attached ${file.name}. Ask the AI assistant about this file.`);
-          if (el.geminiQueryInput && !el.geminiQueryInput.value) {
-            el.geminiQueryInput.value = `Questions on ${file.name.replace(/\.[^/.]+$/, '')}: `;
-            el.geminiQueryInput.focus();
-          }
+          showToast('Choose a JPEG, PNG, or WebP image up to 3 MB.');
         }
       });
     }
@@ -3430,327 +3360,6 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
   }
 
   // -------------------------------------------------------------
-  // Animated Rotating Search Input Placeholder
-  // -------------------------------------------------------------
-  const PLACEHOLDER_PHRASES = [
-    "Ask anything about Discrete Mathematics...",
-    "Solve 2-mark questions in DM Unit 1...",
-    "Explain Booth's Algorithm in COA...",
-    "Normalize R(A,B,C,D) to BCNF in DBMS...",
-    "Difference between Overloading & Overriding...",
-    "Software Testing: Black box vs White box...",
-    "Ecosystem & 10% energy law in ES...",
-    "Attach question paper photo with +..."
-  ];
-
-  let placeholderIndex = 0;
-  let placeholderTimer = null;
-
-  function initAnimatedPlaceholder() {
-    if (!el.animatedPlaceholderText || !el.geminiQueryInput) return;
-
-    el.animatedPlaceholderText.textContent = PLACEHOLDER_PHRASES[0];
-
-    // Hide placeholder track on input or focus
-    el.geminiQueryInput.addEventListener('focus', () => {
-      if (el.animatedPlaceholderTrack) el.animatedPlaceholderTrack.style.opacity = '0';
-    });
-
-    el.geminiQueryInput.addEventListener('input', () => {
-      if (el.animatedPlaceholderTrack) {
-        el.animatedPlaceholderTrack.style.opacity = el.geminiQueryInput.value ? '0' : '1';
-      }
-    });
-
-    el.geminiQueryInput.addEventListener('blur', () => {
-      if (!el.geminiQueryInput.value && el.animatedPlaceholderTrack) {
-        el.animatedPlaceholderTrack.style.opacity = '1';
-      }
-    });
-
-    if (placeholderTimer) clearInterval(placeholderTimer);
-
-    placeholderTimer = setInterval(() => {
-      // If user is currently typing or input has value, skip rotation
-      if (el.geminiQueryInput && (el.geminiQueryInput.value || document.activeElement === el.geminiQueryInput)) {
-        return;
-      }
-
-      placeholderIndex = (placeholderIndex + 1) % PLACEHOLDER_PHRASES.length;
-      const nextPhrase = PLACEHOLDER_PHRASES[placeholderIndex];
-
-      // 1. Text slides up and fades out
-      el.animatedPlaceholderText.style.transition = 'transform 0.35s ease, opacity 0.35s ease';
-      el.animatedPlaceholderText.style.transform = 'translateY(-14px)';
-      el.animatedPlaceholderText.style.opacity = '0';
-
-      setTimeout(() => {
-        // 2. Set new text below with zero transition
-        el.animatedPlaceholderText.textContent = nextPhrase;
-        el.animatedPlaceholderText.style.transition = 'none';
-        el.animatedPlaceholderText.style.transform = 'translateY(14px)';
-        el.animatedPlaceholderText.style.opacity = '0';
-
-        // 3. Force reflow, then smoothly animate up to center
-        void el.animatedPlaceholderText.offsetWidth;
-        el.animatedPlaceholderText.style.transition = 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease';
-        el.animatedPlaceholderText.style.transform = 'translateY(0)';
-        el.animatedPlaceholderText.style.opacity = '1';
-      }, 350);
-    }, 3200);
-  }
-
-  // -------------------------------------------------------------
-  // Interactive Onboarding Spotlight Tour
-  // -------------------------------------------------------------
-  const TOUR_STORAGE_KEY = 'mgit_tour_seen_v2';
-
-  function maybeStartTourAfterCategoryPick() {
-    if (localStorage.getItem(TOUR_STORAGE_KEY)) return;
-    if (state.currentView !== 'exam' || state.currentSubject) return;
-    if (document.body.classList.contains('tour-active')) return;
-    if (el.geminiModal && el.geminiModal.style.display !== 'none') return;
-    if (el.questionModal && el.questionModal.style.display !== 'none') return;
-    const sessionScreen = document.getElementById('practiceSessionScreen');
-    if (sessionScreen && sessionScreen.style.display === 'block') return;
-    startOnboardingTour();
-  }
-
-  const TOUR_STEPS = [
-    {
-      targetKey: 'topDriveBtn',
-      badge: 'Step 1 of 6',
-      title: 'Your full Drive folder',
-      desc: 'Tap here to open the complete Google Drive repository with the original past-paper PDFs and unit-wise notes.',
-      isLast: false,
-      scrollAction: () => window.scrollTo({ top: 0, behavior: 'auto' })
-    },
-    {
-      targetKey: 'examActiveBanner',
-      badge: 'Step 2 of 6',
-      title: 'Your exam scope is set',
-      desc: 'Everything below is filtered to this scope. Tap Change Exam whenever you want to switch to Mid-1, Mid-2 or Semester End.',
-      isLast: false,
-      scrollAction: () => window.scrollTo({ top: 0, behavior: 'auto' })
-    },
-    {
-      targetKey: 'subjectsSection',
-      badge: 'Step 3 of 6',
-      title: 'Seven subjects, one hub',
-      desc: 'Tap any subject to see its unit-wise notes and past questions. Counts always match what is inside.',
-      isLast: false,
-      scrollAction: () => {
-        const target = el.subjectsSection;
-        if (!target) return;
-        const top = target.getBoundingClientRect().top + (window.scrollY || 0) - 150;
-        window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
-      }
-    },
-    {
-      targetKey: 'practiceFunCard',
-      badge: 'Step 4 of 6',
-      title: 'Quiz Time and Revision',
-      desc: 'Practise with MCQs or revise with flash cards. Both are scoped to the units in your selected exam.',
-      isLast: false,
-      scrollAction: () => scrollTourTargetIntoView('practiceFunCard')
-    },
-    {
-      targetKey: 'floatingGeminiBtn',
-      badge: 'Step 5 of 6',
-      title: 'AI Study Assistant',
-      desc: 'Ask a doubt, attach a question-paper photo, or solve a PYQ. The key stays on the server, never in your browser.',
-      isLast: false,
-      scrollAction: null // Never scroll for the fixed floating button.
-    },
-    {
-      targetKey: 'mobileHeaderHistory',
-      badge: 'Step 6 of 6',
-      title: 'Back and forward, anytime',
-      desc: 'Use the left and right arrows to move between pages without losing where you were. They work just like the browser buttons.',
-      isLast: true,
-      scrollAction: () => window.scrollTo({ top: 0, behavior: 'auto' })
-    }
-  ];
-
-  function scrollTourTargetIntoView(key) {
-    const target = el[key];
-    if (!target) return;
-    target.scrollIntoView({ behavior: 'auto', block: 'center' });
-  }
-
-  function startOnboardingTour() {
-    state.currentTourStep = 0;
-    state.tourActive = true;
-    state.tourTimers.forEach(clearTimeout);
-    state.tourTimers = [];
-    document.body.classList.add('tour-active');
-    if (el.tourOverlay) el.tourOverlay.style.display = 'block';
-    if (el.tourSpotlight) el.tourSpotlight.style.display = 'block';
-    if (el.tourTooltip) el.tourTooltip.style.display = 'block';
-    window.addEventListener('scroll', handleTourScroll, { passive: true });
-    renderTourStep(0);
-  }
-
-  function renderTourStep(stepIdx) {
-    if (stepIdx < 0 || stepIdx >= TOUR_STEPS.length) {
-      endTour();
-      return;
-    }
-
-    state.currentTourStep = stepIdx;
-    const step = TOUR_STEPS[stepIdx];
-    const targetEl = el[step.targetKey];
-
-    if (step.scrollAction) {
-      step.scrollAction();
-    }
-
-    if (el.tourStepBadge) el.tourStepBadge.textContent = step.badge;
-    if (el.tourTitle) el.tourTitle.textContent = step.title;
-    if (el.tourDesc) el.tourDesc.textContent = step.desc;
-    if (el.tourTooltip) {
-      el.tourTooltip.classList.toggle('tour-step-ai', step.targetKey === 'floatingGeminiBtn');
-    }
-
-    if (el.tourPrevBtn) {
-      el.tourPrevBtn.disabled = (stepIdx === 0);
-    }
-
-    if (el.tourNextBtn) {
-      if (step.isLast) {
-        el.tourNextBtn.innerHTML = '<span>Finish</span> <i class="fa-solid fa-check"></i>';
-      } else {
-        el.tourNextBtn.innerHTML = '<span>Next</span> <i class="fa-solid fa-chevron-right"></i>';
-      }
-    }
-
-    // Update spotlight & tooltip immediately and after smooth scroll settles.
-    // Track the timers so skipping the tour cannot re-show the spotlight later.
-    updateTourSpotlightAndTooltip(targetEl);
-    state.tourTimers.forEach(clearTimeout);
-    state.tourTimers = [
-      setTimeout(() => { updateTourSpotlightAndTooltip(targetEl); }, 120),
-      setTimeout(() => { updateTourSpotlightAndTooltip(targetEl); }, 380)
-    ];
-  }
-
-  function updateTourSpotlightAndTooltip(targetEl) {
-    if (!state.tourActive) return;
-    if (!targetEl || !el.tourSpotlight || !el.tourTooltip) return;
-
-    const rect = targetEl.getBoundingClientRect();
-    const isCategoryStep = targetEl === el.examCardsGrid;
-    const isWideSectionStep = targetEl === el.subjectsSection || targetEl === el.practiceFunCard;
-    const pad = isCategoryStep ? 12 : ((targetEl === el.subjectsSection) ? 10 : 6);
-    const r = isCategoryStep ? 20 : ((targetEl === el.floatingGeminiBtn) ? 26 : (targetEl === el.topDriveBtn ? 22 : 16));
-
-    // 1. Position Spotlight framing (Crystal-clear cutout, ZERO blur)
-    el.tourSpotlight.style.display = 'block';
-    el.tourSpotlight.style.top = `${Math.round(rect.top - pad)}px`;
-    el.tourSpotlight.style.left = `${Math.round(rect.left - pad)}px`;
-    el.tourSpotlight.style.width = `${Math.round(rect.width + pad * 2)}px`;
-    el.tourSpotlight.style.height = `${Math.round(rect.height + pad * 2)}px`;
-    el.tourSpotlight.style.borderRadius = `${r}px`;
-
-    // 2. Position Tooltip
-    const tooltipWidth = Math.min(340, window.innerWidth - 32);
-    const actualTooltipHeight = el.tourTooltip.offsetHeight || 260;
-    const margin = 16;
-
-    let top, left;
-
-    if (targetEl === el.floatingGeminiBtn) {
-      if (window.innerWidth > 640) {
-        // Desktop / Laptop: Place cleanly to the LEFT of the floating Gemini button
-        left = rect.left - tooltipWidth - 20;
-        top = Math.max(16, Math.min(window.innerHeight - actualTooltipHeight - 16, rect.bottom - actualTooltipHeight));
-      } else {
-        // Mobile / Small screen: Place safely ABOVE with generous 24px clearance
-        top = rect.top - actualTooltipHeight - 24;
-        left = Math.max(16, (window.innerWidth - tooltipWidth) / 2);
-      }
-    } else if (targetEl === el.topDriveBtn) {
-      // Step 1: Place directly BELOW top drive button
-      top = rect.bottom + margin;
-      left = rect.right - tooltipWidth;
-    } else if (targetEl === el.mobileHeaderHistory) {
-      // Step 6: Keep the page-navigation row visible above the explanation.
-      top = rect.bottom + margin;
-      left = (window.innerWidth - tooltipWidth) / 2;
-    } else if (isCategoryStep) {
-      // Step 2: Keep the three category cards unobstructed. Prefer the space
-      // above the grid, then below it, and only fall back to the viewport
-      // bottom on very short screens.
-      const aboveTop = rect.top - actualTooltipHeight - 18;
-      const belowTop = rect.bottom + 18;
-      if (aboveTop >= 16) {
-        top = aboveTop;
-      } else if (belowTop + actualTooltipHeight <= window.innerHeight - 16) {
-        top = belowTop;
-      } else {
-        top = window.innerHeight - actualTooltipHeight - 16;
-      }
-      left = (window.innerWidth - tooltipWidth) / 2;
-    } else if (isWideSectionStep) {
-      // Tall sections (subject grid, Quiz Time): keep the card near the
-      // bottom of the viewport so the spotlight stays readable.
-      top = window.innerHeight - actualTooltipHeight - 24;
-      left = (window.innerWidth - tooltipWidth) / 2;
-    } else {
-      // Fallback: top center of the target.
-      top = Math.max(80, rect.top + 20);
-      left = (window.innerWidth - tooltipWidth) / 2;
-    }
-
-    // Viewport boundaries clamping
-    const maxLeft = window.innerWidth - tooltipWidth - 16;
-    if (left > maxLeft) left = maxLeft;
-    if (left < 16) left = 16;
-
-    const maxTop = window.innerHeight - actualTooltipHeight - 16;
-    if (top > maxTop) top = maxTop;
-    if (top < 16) top = 16;
-
-    el.tourTooltip.style.top = `${Math.round(top)}px`;
-    el.tourTooltip.style.left = `${Math.round(left)}px`;
-  }
-
-  function handleTourScroll() {
-    if (el.tourTooltip && el.tourTooltip.style.display !== 'none') {
-      const step = TOUR_STEPS[state.currentTourStep];
-      if (step && el[step.targetKey]) {
-        updateTourSpotlightAndTooltip(el[step.targetKey]);
-      }
-    }
-  }
-
-  function nextTourStep() {
-    if (state.currentTourStep >= TOUR_STEPS.length - 1) {
-      endTour();
-    } else {
-      renderTourStep(state.currentTourStep + 1);
-    }
-  }
-
-  function prevTourStep() {
-    if (state.currentTourStep > 0) {
-      renderTourStep(state.currentTourStep - 1);
-    }
-  }
-
-  function endTour() {
-    state.tourActive = false;
-    state.tourTimers.forEach(clearTimeout);
-    state.tourTimers = [];
-    document.body.classList.remove('tour-active');
-    if (el.tourOverlay) el.tourOverlay.style.display = 'none';
-    if (el.tourSpotlight) el.tourSpotlight.style.display = 'none';
-    if (el.tourTooltip) el.tourTooltip.style.display = 'none';
-    window.removeEventListener('scroll', handleTourScroll);
-    localStorage.setItem(TOUR_STORAGE_KEY, 'true');
-  }
-
-  // -------------------------------------------------------------
   // Floating Gemini AI Study Assistant
   // -------------------------------------------------------------
   function openGeminiModal() {
@@ -3773,6 +3382,7 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
   function closeGeminiModal() {
     if (!el.geminiModal) return;
     el.geminiModal.style.display = 'none';
+    unlockModalScroll();
     document.body.classList.remove('ai-modal-open');
     document.documentElement.classList.remove('ai-modal-open');
     closeGeminiSidebar();
@@ -3833,7 +3443,7 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
     userMsg.className = 'user-msg';
     let imgHtml = '';
     if (attachedImg) {
-      imgHtml = `<img src="${attachedImg.dataUrl}" class="msg-attached-img" alt="Attached study image">`;
+      imgHtml = `<img src="${escapeHtml(attachedImg.dataUrl)}" class="msg-attached-img" alt="Attached study image">`;
     }
     userMsg.innerHTML = `${imgHtml}<span>${escapeHtml(q || 'Please analyze this study material photo.')}</span>`;
     el.geminiChatOutput.appendChild(userMsg);
@@ -3985,7 +3595,7 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
     }
 
     // 2. High-Fidelity Academic Math Fallback (Converts LaTeX tags to clean human-readable math)
-    let clean = expr
+    let clean = escapeHtml(expr)
       .replace(/\\times/g, ' × ')
       .replace(/\\cdot/g, ' · ')
       .replace(/\\div/g, ' ÷ ')
@@ -4159,24 +3769,24 @@ function formatGeminiResponse(rawText) {
     // Block Math: $$ ... $$ or \[ ... \]
     text = text.replace(/\$\$([\s\S]+?)\$\$/g, (match, expr) => {
       const idx = mathTokens.length;
-      mathTokens.push({ type: 'block', expr: expr.trim() });
+      mathTokens.push({ type: 'block', expr: expr.trim(), source: match });
       return `@@GEMINI_MATH_${idx}@@`;
     });
     text = text.replace(/\\\[([\s\S]+?)\\\]/g, (match, expr) => {
       const idx = mathTokens.length;
-      mathTokens.push({ type: 'block', expr: expr.trim() });
+      mathTokens.push({ type: 'block', expr: expr.trim(), source: match });
       return `@@GEMINI_MATH_${idx}@@`;
     });
 
     // Inline Math: $ ... $ or \( ... \)
     text = text.replace(/(?<!\\)\$([^\$\n]+?)(?<!\\)\$/g, (match, expr) => {
       const idx = mathTokens.length;
-      mathTokens.push({ type: 'inline', expr: expr.trim() });
+      mathTokens.push({ type: 'inline', expr: expr.trim(), source: match });
       return `@@GEMINI_MATH_${idx}@@`;
     });
     text = text.replace(/\\\((.+?)\\\)/g, (match, expr) => {
       const idx = mathTokens.length;
-      mathTokens.push({ type: 'inline', expr: expr.trim() });
+      mathTokens.push({ type: 'inline', expr: expr.trim(), source: match });
       return `@@GEMINI_MATH_${idx}@@`;
     });
 
@@ -4184,7 +3794,19 @@ function formatGeminiResponse(rawText) {
     let html = '';
     if (typeof window !== 'undefined' && window.marked && typeof window.marked.parse === 'function') {
       try {
-        html = window.marked.parse(text, { gfm: true, breaks: true });
+        const renderer = new window.marked.Renderer();
+        renderer.html = raw => escapeHtml(raw);
+        renderer.image = (_href, _title, alt) => escapeHtml(alt || '');
+        renderer.link = (href, _title, label) => {
+          try {
+            const url = new URL(href, location.href);
+            if (['https:', 'http:'].includes(url.protocol)) {
+              return `<a href="${escapeHtml(url.href)}" rel="noopener noreferrer">${label}</a>`;
+            }
+          } catch (_) {}
+          return label;
+        };
+        html = window.marked.parse(text, { gfm: true, breaks: true, renderer });
       } catch (e) {
         html = customMarkdownFallback(text);
       }
@@ -4192,18 +3814,33 @@ function formatGeminiResponse(rawText) {
       html = customMarkdownFallback(text);
     }
 
-    // 3. Restore & Render Math Tokens
-    html = html.replace(/@@GEMINI_MATH_(\d+)@@/g, (match, idxStr) => {
-      const token = mathTokens[parseInt(idxStr, 10)];
-      if (!token) return '';
-      return renderMathExpr(token.expr, token.type === 'block');
-    });
-
-    // 4. Enhance DOM (Wrap code blocks with language badge and copy button, style tables, etc.)
+    // Restore equations in text nodes only, preserving link attributes and markup.
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = html;
+    if (mathTokens.length) {
+      const walker = document.createTreeWalker(tempDiv, NodeFilter.SHOW_TEXT);
+      const tokenNodes = [];
+      while (walker.nextNode()) {
+        if (walker.currentNode.nodeValue.includes('@@GEMINI_MATH_')) tokenNodes.push(walker.currentNode);
+      }
+      for (const node of tokenNodes) {
+        const pieces = node.nodeValue.split(/(@@GEMINI_MATH_\d+@@)/);
+        const content = document.createDocumentFragment();
+        for (const piece of pieces) {
+          const match = /^@@GEMINI_MATH_(\d+)@@$/.exec(piece);
+          const token = match && mathTokens[Number(match[1])];
+          if (token && !node.parentElement.closest('code, pre')) {
+            const template = document.createElement('template');
+            template.innerHTML = renderMathExpr(token.expr, token.type === 'block');
+            content.appendChild(template.content);
+          } else {
+            content.append(token ? token.source : piece);
+          }
+        }
+        node.replaceWith(content);
+      }
+    }
 
-        // Wrap and highlight <pre><code> blocks
     tempDiv.querySelectorAll('pre').forEach(pre => {
       const code = pre.querySelector('code');
       const langClass = code ? Array.from(code.classList).find(c => c.startsWith('language-')) : null;
@@ -4221,7 +3858,7 @@ function formatGeminiResponse(rawText) {
       wrapper.className = 'gemini-code-block';
       wrapper.innerHTML = `
         <div class="gemini-code-header">
-          <span class="code-lang"><i class="fa-solid fa-code"></i> ${displayLang}</span>
+          <span class="code-lang"><i class="fa-solid fa-code"></i> ${escapeHtml(displayLang)}</span>
           <button type="button" class="gemini-copy-btn" onclick="copyGeminiCodeSnippet(this)">
             <i class="fa-regular fa-copy"></i> Copy
           </button>
@@ -4259,14 +3896,12 @@ function formatGeminiResponse(rawText) {
   }
 
   function customMarkdownFallback(raw) {
-    let text = raw;
-
-        // Code blocks with syntax highlighting
-    text = text.replace(/```([a-z0-9_-]*)\n([\s\S]*?)```/g, (match, lang, code) => {
-      const displayLang = (lang || 'JAVA').toUpperCase();
-      const highlighted = highlightCodeSyntax(code, (lang || 'java').toLowerCase());
-      return `<div class="gemini-code-block"><div class="gemini-code-header"><span class="code-lang"><i class="fa-solid fa-code"></i> ${displayLang}</span><button type="button" class="gemini-copy-btn" onclick="copyGeminiCodeSnippet(this)"><i class="fa-regular fa-copy"></i> Copy</button></div><pre><code>${highlighted}</code></pre></div>`;
-    });
+    // Offline rendering uses escaped text and preserves code verbatim.
+    const blocks = [];
+    let text = escapeHtml(raw.replace(/```([a-z0-9_-]*)\n([\s\S]*?)```/gi, (_match, lang, code) => {
+      const index = blocks.push(`<pre><code class="language-${lang || 'text'}">${escapeHtml(code)}</code></pre>`) - 1;
+      return `@@CODE_BLOCK_${index}@@`;
+    }));
 
     // Inline code
     text = text.replace(/`([^`\n]+)`/g, '<code class="gemini-inline-code">$1</code>');
@@ -4292,7 +3927,12 @@ function formatGeminiResponse(rawText) {
     // Line breaks
     text = text.replace(/\n\n/g, '<br><br>').replace(/\n/g, '<br>');
 
-    return text;
+    return text.replace(/@@CODE_BLOCK_(\d+)@@/g, (token, index) => blocks[index] || token);
+  }
+
+  async function writeClipboardText(text) {
+    if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text);
+    if (!copyTextSynchronous(text)) throw new Error('Clipboard unavailable');
   }
 
   // Global helpers for copy buttons
@@ -4302,24 +3942,24 @@ function formatGeminiResponse(rawText) {
     const pre = codeBlock.querySelector('pre code') || codeBlock.querySelector('pre');
     if (!pre) return;
     const text = pre.innerText || pre.textContent;
-    navigator.clipboard.writeText(text).then(() => {
+    writeClipboardText(text).then(() => {
       const orig = btn.innerHTML;
       btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
       setTimeout(() => { btn.innerHTML = orig; }, 2000);
     }).catch(() => {
-      showToast('Code copied to clipboard');
+      showToast('Copy was blocked. Select the text and copy it manually.');
     });
   };
 
   window.copyOriginalUserQuestion = function(btn) {
     const query = btn.getAttribute('data-query');
     if (!query) return;
-    navigator.clipboard.writeText(query).then(() => {
+    writeClipboardText(query).then(() => {
       const orig = btn.innerHTML;
       btn.innerHTML = '<i class="fa-solid fa-check"></i> Question copied!';
       setTimeout(() => { btn.innerHTML = orig; }, 2000);
     }).catch(() => {
-      showToast('Question copied to clipboard');
+      showToast('Copy was blocked. Select the text and copy it manually.');
     });
   };
 
@@ -4329,12 +3969,12 @@ function formatGeminiResponse(rawText) {
     const body = card.querySelector('.ai-msg-body');
     if (!body) return;
     const text = body.innerText || body.textContent;
-    navigator.clipboard.writeText(text).then(() => {
+    writeClipboardText(text).then(() => {
       const orig = btn.innerHTML;
       btn.innerHTML = '<i class="fa-solid fa-check"></i> <span>Copied!</span>';
       setTimeout(() => { btn.innerHTML = orig; }, 2000);
     }).catch(() => {
-      showToast('Answer copied to clipboard');
+      showToast('Copy was blocked. Select the text and copy it manually.');
     });
   };
 
@@ -4381,9 +4021,6 @@ function formatGeminiResponse(rawText) {
     // Brand Link returns home
     if (el.brandHomeLink) {
       el.brandHomeLink.addEventListener('click', showExamSelector);
-      el.brandHomeLink.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') showExamSelector();
-      });
     }
 
     // Back to subjects (browser-style back when possible)
@@ -4536,13 +4173,13 @@ function formatGeminiResponse(rawText) {
         const willShow = pages.hidden;
         pages.hidden = !willShow;
         btn.textContent = willShow ? 'Hide approximate OCR text' : 'Show approximate OCR text';
-        if (willShow) pages.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        if (willShow) pages.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
       });
     }
     if (el.notesReaderTopBtn) {
       el.notesReaderTopBtn.addEventListener('click', () => {
         if (el.notesReaderBody) {
-          el.notesReaderBody.scrollTo({ top: 0, behavior: 'smooth' });
+          el.notesReaderBody.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
         }
       });
     }
@@ -4564,20 +4201,10 @@ function formatGeminiResponse(rawText) {
       });
     }
     
-    // Ask With AI modal wiring. The row handlers are configured per-open in
-    // openAskWithModal(); do not attach legacy window.open/clipboard handlers
-    // here, because they would await before navigation and overwrite the
-    // pre-filled in-built prompt.
-    const closeAskWithBtn = document.getElementById('closeAskWithModalBtn');
-    if (closeAskWithBtn) closeAskWithBtn.addEventListener('click', closeAskWithModal);
-
-    // Return-to-site reminder after an external AI row was tapped.
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && pendingAskProvider) {
-        showToast(`Question copied — paste it in ${pendingAskProvider}`, { duration: 3000 });
-        pendingAskProvider = '';
-      }
-    });
+    const askModal = document.getElementById('askWithModal');
+    document.getElementById('closeAskWithModalBtn')?.addEventListener('click', () => askModal.close());
+    askModal.addEventListener('close', unlockModalScroll);
+    askModal.addEventListener('click', event => { if (event.target === askModal) askModal.close(); });
 
     // Solution modal wiring
     const closeSolBtn = document.getElementById('closeSolutionModalBtn');
@@ -4722,41 +4349,16 @@ function formatGeminiResponse(rawText) {
       });
     });
 
-    // Walkthrough Tour Buttons
-    if (el.tourNextBtn) {
-      el.tourNextBtn.addEventListener('click', nextTourStep);
-    }
-    if (el.tourPrevBtn) {
-      el.tourPrevBtn.addEventListener('click', prevTourStep);
-    }
-    if (el.tourSkipBtn) {
-      el.tourSkipBtn.addEventListener('click', endTour);
-    }
-    if (el.restartTourBtn) {
-      el.restartTourBtn.addEventListener('click', startOnboardingTour);
-    }
-    if (el.tourOverlay) {
-      // Stop wheel scrolling over the dimmed page, but let the sheet itself scroll.
-      el.tourOverlay.addEventListener('wheel', (e) => {
-        if (e.target.closest && e.target.closest('.tour-tooltip')) return;
-        e.preventDefault();
-      }, { passive: false });
-    }
+    window.addEventListener('resize', updateTopDriveBtnLabel);
 
-    // Reposition tour spotlight, tooltip & update responsive labels on window resize
-    window.addEventListener('resize', () => {
-      updateTopDriveBtnLabel();
-      handleTourScroll();
-    });
-
-    // Global ESC key to close open modals & active tour
+    // Global ESC key to close open modals
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        if (document.getElementById('askWithModal').open) return;
         if (el.geminiSidebar && el.geminiSidebar.classList.contains('open')) {
           closeGeminiSidebar();
           return;
         }
-        if (el.tourTooltip && el.tourTooltip.style.display !== 'none') endTour();
         if (el.questionModal && el.questionModal.style.display === 'flex') closeQuestionModal();
         if (el.contribWarningModal && el.contribWarningModal.style.display === 'flex') el.contribWarningModal.style.display = 'none';
         if (el.contribUploadModal && el.contribUploadModal.style.display === 'flex') el.contribUploadModal.style.display = 'none';
@@ -4823,148 +4425,6 @@ function formatGeminiResponse(rawText) {
   }
   window.showToast = showToast;
 
-  // The revision hint is deliberately rate-limited: it may appear at most
-  // twice per browser session. Leaving the subject list pauses its remaining
-  // time; returning to the list resumes it. Reaching Quiz Time ends it.
-  const REVISION_HINT_MS = 5000;
-  const REVISION_HINT_LIMIT = 2;
-  const REVISION_HINT_COUNT_KEY = 'mgit_revision_hint_count';
-  const revisionHintState = {
-    active: false,
-    remaining: 0,
-    deadline: 0,
-    handle: null,
-    timerId: null
-  };
-
-  function getRevisionHintCount() {
-    try {
-      return Number(sessionStorage.getItem(REVISION_HINT_COUNT_KEY)) || 0;
-    } catch (e) {
-      return 0;
-    }
-  }
-
-  function setRevisionHintCount(count) {
-    try {
-      sessionStorage.setItem(REVISION_HINT_COUNT_KEY, String(count));
-    } catch (e) {}
-  }
-
-  function canShowRevisionHint() {
-    return state.currentView === 'exam'
-      && !state.currentSubject
-      && el.practiceFunDivision
-      && el.practiceFunDivision.style.display !== 'none';
-  }
-
-  function clearRevisionHintTimer() {
-    if (revisionHintState.timerId) {
-      clearTimeout(revisionHintState.timerId);
-      revisionHintState.timerId = null;
-    }
-  }
-
-  function closeRevisionHintToast(immediate) {
-    if (revisionHintState.handle) {
-      revisionHintState.handle.close(immediate);
-      revisionHintState.handle = null;
-    }
-  }
-
-  function pauseRevisionHint() {
-    if (!revisionHintState.active) return;
-    revisionHintState.remaining = Math.max(0, revisionHintState.deadline - Date.now());
-    clearRevisionHintTimer();
-    revisionHintState.active = false;
-    closeRevisionHintToast(true);
-  }
-
-  function dismissRevisionHint() {
-    clearRevisionHintTimer();
-    revisionHintState.active = false;
-    revisionHintState.remaining = 0;
-    closeRevisionHintToast(true);
-  }
-
-  function renderRevisionHint() {
-    if (!canShowRevisionHint()) return;
-    const remaining = Math.max(250, revisionHintState.remaining);
-    revisionHintState.active = true;
-    revisionHintState.deadline = Date.now() + remaining;
-    revisionHintState.handle = showToast('Scroll down for Revision', {
-      duration: REVISION_HINT_MS,
-      managed: true,
-      drainOffset: Math.max(0, REVISION_HINT_MS - remaining),
-      actionLabel: '↓ See now',
-      onAction: () => {
-        dismissRevisionHint();
-        const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const behavior = reduce ? 'auto' : 'smooth';
-        const revision = document.getElementById('practiceFunDivision');
-        if (revision && revision.style.display !== 'none') {
-          revision.scrollIntoView({ behavior, block: 'center' });
-        } else {
-          const subjects = document.getElementById('subjectsSection');
-          if (subjects) subjects.scrollIntoView({ behavior, block: 'start' });
-        }
-      }
-    });
-
-    if (!revisionHintState.handle) {
-      revisionHintState.active = false;
-      return;
-    }
-
-    revisionHintState.timerId = setTimeout(() => {
-      revisionHintState.active = false;
-      revisionHintState.remaining = 0;
-      revisionHintState.timerId = null;
-      closeRevisionHintToast(true);
-    }, remaining);
-  }
-
-  function showRevisionHintToast() {
-    if (!canShowRevisionHint() || revisionHintState.active) return;
-    if (revisionHintState.remaining > 0) {
-      renderRevisionHint();
-      return;
-    }
-    const count = getRevisionHintCount();
-    if (count >= REVISION_HINT_LIMIT) return;
-    setRevisionHintCount(count + 1);
-    revisionHintState.remaining = REVISION_HINT_MS;
-    renderRevisionHint();
-  }
-
-  function resumeRevisionHint() {
-    if (!canShowRevisionHint() || revisionHintState.active) return;
-    if (revisionHintState.remaining > 0) renderRevisionHint();
-  }
-
-  function setupRevisionHintObserver() {
-    const target = el.practiceFunDivision;
-    if (!target) return;
-
-    // The observer catches normal scrolling; the scroll listener is a cheap
-    // fallback for browsers that deliver observer callbacks late.
-    if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver((entries) => {
-        if (!revisionHintState.active) return;
-        if (entries.some(entry => entry.isIntersecting)) dismissRevisionHint();
-      }, { threshold: 0.18 });
-      observer.observe(target);
-    }
-
-    window.addEventListener('scroll', () => {
-      if (!revisionHintState.active) return;
-      const rect = target.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 0.78 && rect.bottom > 0) {
-        dismissRevisionHint();
-      }
-    }, { passive: true });
-  }
-
   function escapeHtml(str) {
     if (!str) return '';
     return String(str)
@@ -4976,164 +4436,6 @@ function formatGeminiResponse(rawText) {
   }
 
   // -------------------------------------------------------------
-  // Website Rating Popup (20 Seconds of Active Activity & 5 Stars)
-  // -------------------------------------------------------------
-  function initRatingPopup() {
-    const RATING_THRESHOLD_MS = 20000; // 20 seconds of active usage
-    const DISMISS_KEY = 'mgit_rating_dismissed';
-    const RATED_KEY = 'mgit_site_rated';
-
-    const safeGet = (store, key) => {
-      try { return store.getItem(key); } catch (_) { return null; }
-    };
-    const safeSet = (store, key, val) => {
-      try { store.setItem(key, val); } catch (_) {}
-    };
-
-    // Hook up the footer "Rate now" button permanently
-    const footerRateBtn = document.getElementById('footerRateBtn');
-    if (footerRateBtn) {
-      footerRateBtn.addEventListener('click', () => {
-        safeSet(localStorage, RATED_KEY, '1');
-        safeSet(sessionStorage, DISMISS_KEY, '1');
-        dismissPopup();
-      });
-    }
-
-    // If user already rated or dismissed during session, do not show popup
-    if (safeGet(localStorage, RATED_KEY) === '1' || safeGet(sessionStorage, DISMISS_KEY) === '1') {
-      return;
-    }
-
-    let activeTimeMs = 0;
-    let lastActiveTime = null;
-    let timerInterval = null;
-    let hasStarted = false;
-    let isShowing = false;
-
-    function dismissPopup() {
-      safeSet(sessionStorage, DISMISS_KEY, '1');
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-      }
-      const popup = document.getElementById('ratingPopup');
-      if (popup) {
-        popup.style.opacity = '0';
-        popup.style.transform = 'translateY(12px) scale(0.95)';
-        setTimeout(() => popup.remove(), 350);
-      }
-      if (window.MGITPopups) window.MGITPopups.closed('rating');
-    }
-
-    function recordRated() {
-      safeSet(localStorage, RATED_KEY, '1');
-      safeSet(sessionStorage, DISMISS_KEY, '1');
-      dismissPopup();
-    }
-
-    function showPopup() {
-      if (isShowing || safeGet(localStorage, RATED_KEY) === '1' || safeGet(sessionStorage, DISMISS_KEY) === '1') return;
-      if (document.getElementById('ratingPopup')) return;
-
-      // Never interrupt the tour, a modal, the AI chat or practice.
-      const opened = window.MGITPopups
-        ? window.MGITPopups.request('rating', renderRatingPopup)
-        : (renderRatingPopup(), true);
-      if (!opened) return; // The 1-second timer will retry when the screen is free.
-
-      isShowing = true;
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-      }
-    }
-
-    function renderRatingPopup() {
-      const popup = document.createElement('div');
-      popup.id = 'ratingPopup';
-      popup.setAttribute('role', 'dialog');
-      popup.setAttribute('aria-label', "Rate MGIT PYQ Hub");
-      popup.innerHTML = `
-        <div class="rating-popup-card">
-          <div class="rating-popup-stars" aria-label="5 stars">
-            <i class="fa-solid fa-star"></i>
-            <i class="fa-solid fa-star"></i>
-            <i class="fa-solid fa-star"></i>
-            <i class="fa-solid fa-star"></i>
-            <i class="fa-solid fa-star"></i>
-          </div>
-          <h4 class="rating-popup-headline">Help make this hub better for everyone ⭐</h4>
-          <p class="rating-popup-msg">Taking just <strong>10 seconds</strong> to drop a quick rating helps improve paper coverage and the study experience for every student.</p>
-          <div class="rating-popup-actions">
-            <a href="https://tally.so/r/8N1QaP" target="_blank" rel="noopener noreferrer" class="rating-btn-primary" id="rateNowBtn">
-              <i class="fa-solid fa-star" style="font-size:11px; margin-right:4px;"></i> Rate now
-            </a>
-            <button type="button" class="rating-btn-secondary" id="rateLaterBtn">Later</button>
-          </div>
-        </div>
-      `;
-      document.body.appendChild(popup);
-
-      requestAnimationFrame(() => {
-        popup.style.opacity = '1';
-        popup.style.transform = 'translateY(0) scale(1)';
-      });
-
-      const rateNowBtn = popup.querySelector('#rateNowBtn');
-      const rateLaterBtn = popup.querySelector('#rateLaterBtn');
-
-      if (rateNowBtn) {
-        rateNowBtn.addEventListener('click', () => {
-          recordRated();
-        });
-      }
-
-      if (rateLaterBtn) {
-        rateLaterBtn.addEventListener('click', () => {
-          dismissPopup();
-        });
-      }
-    }
-
-    function updateActiveTime() {
-      if (document.hidden || !lastActiveTime) return;
-      const now = Date.now();
-      const delta = now - lastActiveTime;
-      lastActiveTime = now;
-      if (delta > 0 && delta <= 2000) {
-        activeTimeMs += delta;
-      }
-      if (activeTimeMs >= RATING_THRESHOLD_MS) {
-        showPopup();
-      }
-    }
-
-    function startTimer() {
-      if (hasStarted || safeGet(localStorage, RATED_KEY) === '1' || safeGet(sessionStorage, DISMISS_KEY) === '1') return;
-      hasStarted = true;
-      lastActiveTime = Date.now();
-
-      document.addEventListener('visibilitychange', () => {
-        if (document.hidden) {
-          lastActiveTime = null;
-        } else {
-          lastActiveTime = Date.now();
-        }
-      });
-
-      timerInterval = setInterval(updateActiveTime, 1000);
-    }
-
-    // Start on first user interaction
-    const interactionEvents = ['click', 'scroll', 'keydown', 'touchstart'];
-    const handleFirstInteraction = () => {
-      startTimer();
-      interactionEvents.forEach(evt => window.removeEventListener(evt, handleFirstInteraction));
-    };
-    interactionEvents.forEach(evt => window.addEventListener(evt, handleFirstInteraction, { passive: true, once: true }));
-  }
-
   // Run on DOM ready
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

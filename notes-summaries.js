@@ -2183,47 +2183,50 @@ const NOTE_SUMMARIES = {
   "subjectId": "IE",
   "chapter": 5,
   "title": "I&E Unit 5: Startups & Intellectual Property Rights",
-  "pageCount": 24,
+  "pageCount": 1,
   "quality": "good",
   "limited": false,
   "limitedReason": "",
-  "overview": "Innovation and Entrepreneurship examination revision guide. Covers startup lifecycle stages, business model canvas, venture capital funding rounds, and Intellectual Property Rights (IPR).",
+  "overview": "Unit 5 faculty question sheet (1 page · 7 long-answer questions) covering startup requirements, founding team & mentors, venture pitch components, legal and financial documentation, NISP 2019, Intellectual Property Rights (IPR), and licensing & technology transfer.",
   "topics": [
-   {
-    "title": "Entrepreneurship Lifecycle & Venture Funding",
-    "summary": "Process of ideating, launching, scaling, and financing novel technology business ventures.",
-    "points": [
-     "Ideation & Validation: Identifying market pain points, Value Proposition, Minimum Viable Product (MVP).",
-     "Business Model Canvas (BMC): 9 building blocks including Customer Segments, Revenue Streams, Cost Structure.",
-     "Funding Stages: Bootstrapping / Seed capital → Angel Investors → Venture Capital (Series A, B, C) → IPO.",
-     "Cash Burn Rate and Runway: Time until startup runs out of liquid capital."
-    ],
-    "formulas": [
-     "Runway (months) = Current Cash Balance / Monthly Burn Rate"
-    ],
-    "example": "A startup with ₹30,00,000 cash spending ₹5,00,000 monthly has a runway of 6 months to reach profitability or raise funds."
-   },
-   {
-    "title": "Intellectual Property Rights (IPR)",
-    "summary": "Legal protections granted to creators over intangible assets and industrial innovations.",
-    "points": [
-     "Patents: Granted for novel, non-obvious, industrially applicable inventions (term: 20 years).",
-     "Copyrights: Protects original literary, dramatic, musical, artistic works, and computer software code (term: author's life + 60 years).",
-     "Trademarks: Protects distinctive logos, symbols, words, or slogans identifying commercial goods.",
-     "Trade Secrets: Proprietary confidential commercial formulas or algorithms (e.g. Google Search algorithm)."
-    ],
-    "formulas": [
-     "Patent requirements: Novelty + Inventive Step (Non-obviousness) + Industrial Application"
-    ],
-    "example": "Software source code is registered under Copyright law, while an innovative cryptographic hardware algorithm may be protected via a Patent."
-   }
+    {
+      "title": "Unit 5 Exam Question Bank (7 Core Questions)",
+      "summary": "All seven official Unit 5 examination questions listed in Unit 5.docx with core concepts to structure 5-mark and 10-mark answers.",
+      "points": [
+        "Q1. Startup Requirements: Define a startup (innovative, scalable, early-stage venture) and explain key requirements — validated idea, founding team, legal registration, seed capital, MVP, and customer acquisition.",
+        "Q2. Mentors & Founding Team: Explain complementary co-founder roles (product, tech, business/growth) and how strategic/domain mentors prevent costly errors and open investor networks.",
+        "Q3. Comprehensive Startup Pitch: Cover Problem, Solution & UVP, Market Size (TAM/SAM/SOM), Business Model, Traction, Competition, Team, Financial Projections, and Funding Ask.",
+        "Q4. Legal & Financial Documents: Memorandum & Articles of Association (MoA/AoA), Founders' Agreement (vesting, IP assignment), NDA, DPIIT recognition, pitch financial statements, and term sheets.",
+        "Q5. National Innovation & Startup Policy (NISP) 2019: Campus pre-incubation centers, academic credit/semester breaks for startups, clear student/faculty IP ownership, revenue sharing, and faculty startup norms."
+      ],
+      "formulas": [
+        "Runway (months) = Current Cash Balance / Monthly Net Burn Rate",
+        "Equity Dilution: Post-Money = Pre-Money + New Investment; Investor Share = Investment / Post-Money"
+      ],
+      "example": "In a student startup under NISP 2019, independent student innovations remain student-owned while institute facilities may take a transparent royalty or minor equity stake without stalling commercialization."
+    },
+    {
+      "title": "Intellectual Property Rights, Licensing & Technology Transfer",
+      "summary": "Q6 and Q7 cover statutory protection across Patents, Copyright, Trademarks, Geographical Indications (GI), and commercializing research via licensing.",
+      "points": [
+        "Patents (Patents Act, 1970): Exclusive territorial monopoly of 20 years from filing for novel, non-obvious, industrially applicable technical inventions (excluding software algorithms per se under Section 3(k)).",
+        "Copyrights (1957): Protects original literary, artistic works, and computer source code (expression, not underlying idea) for the author's lifetime + 60 years.",
+        "Trademarks (1999): Protects logos, brand names, and slogans for 10 years, renewable indefinitely every 10 years.",
+        "Geographical Indications (GI): Collective community rights for origin-linked goods (e.g. Darjeeling Tea, Pochampally Ikat) valid for 10 renewable years.",
+        "Licensing & Tech Transfer (Q7): Exclusive, non-exclusive, and sole licensing, milestone royalties, cross-licensing, and university/TBI commercialization challenges (valuation, royalty disputes, absorption)."
+      ],
+      "formulas": [
+        "Patentability Criteria: Novelty + Inventive Step (Non-obviousness) + Industrial Application"
+      ],
+      "example": "An AI mobile app layers Copyright on source code/UI, Trademark on brand name/logo, Trade Secrets on training datasets, and Patents only on qualifying technical hardware/system inventions."
+    }
   ],
   "mustKnow": [
-   "Patent term in India is 20 years from the filing date",
-   "Copyright protects expression of an idea, not the idea itself (Life + 60 years)",
-   "MVP (Minimum Viable Product) validates product-market fit with minimal resources",
-   "Trademarks distinguish goods and services and can be renewed indefinitely every 10 years",
-   "Venture Capitalists provide equity financing in exchange for company ownership stakes"
+    "Patent term in India is 20 years from the filing date (Form 1 & 2, Publication at 18m, Form 18 within 48m)",
+    "Copyright protects expression (including source code) for Life + 60 years",
+    "Trademarks and GIs both carry renewable 10-year statutory terms",
+    "Founders' Agreement defines equity splits, cliff/vesting schedules, and IP assignment upfront",
+    "NISP 2019 was launched by MoE's Innovation Cell & AICTE to enable campus startups across HEIs"
   ]
  },
  "NOTE-SE-01": {
@@ -9553,6 +9556,501 @@ const NOTE_SUMMARIES = {
       "formulas": [],
       "example": "Key concept application tested in end-semester exams."
     }
+  ]
+},
+  "NOTE-IE-TEJA-U1": {
+  "noteId": "NOTE-IE-TEJA-U1",
+  "subjectId": "IE",
+  "chapter": 1,
+  "title": "I&E Unit 1: Fundamentals of Innovation and Entrepreneurship",
+  "pageCount": 18,
+  "quality": "good",
+  "limited": false,
+  "limitedReason": "",
+  "overview": "I&E Unit 1 · 18 pages · Types & features of innovation, manufacturing vs service innovations, Bessant & Tidd model, entrepreneurship types, intrapreneurship, women entrepreneurship, on-campus startups, and ROI/Payback/Break-Even/NPV numericals.",
+  "topics": [
+    {
+      "title": "★★★ High-Yield Exam Questions (Most Likely)",
+      "summary": "Top 6 high-probability Unit 1 questions from MR-25 model and Mid-1 papers, plus core syllabus numericals.",
+      "points": [
+        "Discuss the various types of innovations with examples from the manufacturing and service sectors. ★★★",
+        "Explain the role of entrepreneurs in the economic development of a country. ★★★",
+        "Discuss the challenges faced by women entrepreneurs in India and measures to support them. ★★★",
+        "State and explain the entrepreneurial attributes and mindset of successful entrepreneurs. ★★★",
+        "Explain the concept of intrapreneurship and its importance for organizational growth. ★★★",
+        "Explain the importance of on-campus startups and building entrepreneurial networks while on campus. ★★★"
+      ],
+      "formulas": [
+        "Annual ROI (%) = [(Additional Revenue + Operating Cost Savings) ÷ Capital Investment] × 100",
+        "Break-Even Units = Fixed Costs ÷ (Selling Price per unit − Variable Cost per unit)",
+        "Payback Period = Years until Cumulative Cash Inflow recovers Initial Outlay",
+        "NPV = (Annual Savings × PVIFA) − Initial Investment (viable when NPV > 0)"
+      ],
+      "example": "Manufacturing innovation: Toyota Just-in-Time & GE Aviation 3D-printed nozzles. Service innovation: Swiggy/Zomato logistics & Paytm/PhonePe UPI digital payments."
+    },
+    {
+      "title": "Core Technical Principles & Syllabus Breakdown",
+      "summary": "Complete structured syllabus concepts extracted from the 18-page Unit 1 guide (15 solved questions).",
+      "points": [
+        "Invention vs Innovation: Invention creates a new lab concept/device; innovation commercializes it into widely adopted market value.",
+        "Types of Innovation: Product, Service, Process, Business Model, Organizational, Incremental, Radical, and Disruptive.",
+        "Bessant & Tidd 4-Stage Innovation Process: Search → Select → Implement → Capture.",
+        "Culture of Innovation: Psychological safety, leadership support, autonomy, cross-functional teams vs barriers (fear of failure, silos, bureaucracy).",
+        "On-Campus Startups: Low financial inertia, practical validation with peers, campus incubators, faculty & alumni mentorship."
+      ],
+      "formulas": [
+        "Profit at Q units = Q × (Selling Price − Variable Cost) − Fixed Costs"
+      ],
+      "example": "Rolls-Royce Power by the Hour illustrates servitization — selling guaranteed engine uptime instead of only hardware."
+    }
+  ],
+  "mustKnow": [
+    "In India, micro-enterprises form nearly 98% of MSMEs and drive employment & regional growth",
+    "Intrapreneurship means acting like an entrepreneur inside an established enterprise",
+    "BEP analysis uses unit contribution margin (Selling Price − Variable Cost) to measure risk",
+    "Bessant & Tidd's 4 stages: Search, Select, Implement, Capture"
+  ]
+},
+  "NOTE-IE-TEJA-U2": {
+  "noteId": "NOTE-IE-TEJA-U2",
+  "subjectId": "IE",
+  "chapter": 2,
+  "title": "I&E Unit 2: Problem and Customer Identification",
+  "pageCount": 16,
+  "quality": "good",
+  "limited": false,
+  "limitedReason": "",
+  "overview": "I&E Unit 2 · 16 pages · Market gaps, customer segmentation, validating & iterating customer-problem fit, Porter's Five Forces, SCAMPER, brainstorming vs brain writing, Design Thinking, and CAC/LTV/Break-Even/Market Sizing numericals.",
+  "topics": [
+    {
+      "title": "★★★ High-Yield Exam Questions (Most Likely)",
+      "summary": "Core Unit 2 university questions ranked by likelihood (14 solved questions including 4 numericals).",
+      "points": [
+        "Explain Porter's Five Force Model and its significance for a new venture. ★★★",
+        "Describe the SCAMPER technique and apply it to generate solutions for food wastage in college canteens. ★★★",
+        "Explain Design Thinking principles and the 5-stage Design Thinking process (Empathize, Define, Ideate, Prototype, Test). ★★★",
+        "Explain the importance of gap and problem identification for entrepreneurs from an industry perspective. ★★★",
+        "Describe the process of validating and iterating customer-problem fit (Build-Measure-Learn, pivot vs persevere). ★★★",
+        "Differentiate between brainstorming and brain writing (including 6-3-5 method & round robin) as ideation techniques. ★★★"
+      ],
+      "formulas": [
+        "Competitive Intensity Score = Sum of 5 Forces rated 1–5 (0–10 Low, 11–17 Moderate, 18–25 High intensity)",
+        "CAC = Quarterly Marketing Spend ÷ New Customers Acquired",
+        "LTV:CAC Ratio ≥ 3:1 indicates healthy, sustainable unit economics",
+        "Break-Even Customers = Annual Fixed Cost ÷ (Annual Revenue per Customer − Annual Variable Cost per Customer)"
+      ],
+      "example": "SCAMPER on college canteen food wastage: Pre-order portions (Eliminate excess), smaller half-plates (Modify), donate/compost surplus (Put to other uses), combo leftover bowls (Combine)."
+    },
+    {
+      "title": "Core Technical Principles & Syllabus Breakdown",
+      "summary": "Key analytical tools and customer discovery concepts from Unit 2.",
+      "points": [
+        "Six Market Gaps: Performance, Service, Accessibility, Affordability, Awareness, and Innovation gaps.",
+        "Customer Discovery Rule: Interview 12–18 target prospects to uncover recurring pain points and early adopters.",
+        "Four Segmentation Bases: Geographic, Demographic, Psychographic, and Behavioral.",
+        "Porter's Five Forces (1979): Threat of New Entrants, Bargaining Power of Suppliers, Bargaining Power of Buyers, Threat of Substitutes, Competitive Rivalry.",
+        "Pivot vs Persevere: Persevere when evidence validates the pain point; pivot systematically when metrics fail."
+      ],
+      "formulas": [
+        "SCAMPER: Substitute, Combine, Adapt, Modify, Put to other uses, Eliminate, Reverse"
+      ],
+      "example": "Spending ₹5,00,000 in a quarter to acquire 500 customers gives CAC = ₹1,000; if average LTV = ₹15,000, LTV:CAC is 15:1 (strongly viable)."
+    }
+  ],
+  "mustKnow": [
+    "Design Thinking 5 stages: Empathize → Define → Ideate → Prototype → Test",
+    "Brain writing prevents louder voices dominating by collecting silent written ideas first",
+    "LTV:CAC ≥ 3:1 is the benchmark ratio for sustainable acquisition",
+    "SCAMPER improves existing systems systematically across 7 action prompts"
+  ]
+},
+  "NOTE-IE-TEJA-U3": {
+  "noteId": "NOTE-IE-TEJA-U3",
+  "subjectId": "IE",
+  "chapter": 3,
+  "title": "I&E Unit 3: Opportunity Assessment and Prototype Development",
+  "pageCount": 13,
+  "quality": "good",
+  "limited": false,
+  "limitedReason": "",
+  "overview": "I&E Unit 3 · 13 pages · Mapping global competitors & industry trends, TAM/SAM/SOM market sizing, opportunity scope & scale, prototyping types & no-code tools, MVP types (Concierge, Wizard of Oz, Landing Page, Piecemeal), and prototype validation.",
+  "topics": [
+    {
+      "title": "★★★ High-Yield Exam Questions (Most Likely)",
+      "summary": "Top Mid-1 and Mid-2 Unit 3 exam questions (12 solved questions including 4 market-sizing and ROI numericals).",
+      "points": [
+        "What is a Minimum Viable Product (MVP)? Explain its types and significance in the lean startup methodology. ★★★",
+        "Explain the concepts of TAM, SAM, and SOM with a suitable example. ★★★",
+        "How does a startup assess the scope and potential scale of an opportunity? Illustrate with an example. ★★★",
+        "Describe the steps involved in developing, testing, and validating a prototype. ★★★",
+        "Elaborate on the concept and importance of mapping global competitors and reviewing industry trends. ★★★",
+        "Analyse how customer feedback collected during MVP testing should be used to iterate the product. ★★★",
+        "Discuss low-fidelity vs high-fidelity prototypes and no-code prototyping tools (Figma, Bubble, Glide, Webflow, Adalo). ★★"
+      ],
+      "formulas": [
+        "TAM = Total Customers × Annual Spend (100% unconstrained market)",
+        "SAM = TAM × Serviceable Segment % (geography, product scope, language fit)",
+        "SOM = SAM × Realistic Target Market Share % (3–5 year goal)",
+        "Expected Value / ROI = (Projected Revenue × Success Probability − Cost) ÷ Cost"
+      ],
+      "example": "Global fitness app TAM = $30B -> India (10%) SAM = $3B -> 5% 3-year target SOM = $150M. Concierge MVP (manual Food on the Table) vs Wizard of Oz MVP (manual backend hidden behind Zappos site)."
+    },
+    {
+      "title": "Core Technical Principles & Syllabus Breakdown",
+      "summary": "Distinction between Mid-1 (Opportunity & Market Sizing) and Mid-2 (Prototypes & MVPs) Unit 3 topics.",
+      "points": [
+        "Mid-1 Scope: Direct vs Indirect vs Substitute competitors, tracking tech/regulatory/consumer trends, TAM/SAM/SOM sizing, 5 scope dimensions (customers, regions, products, value chain, time).",
+        "Mid-2 Scope: Low-fidelity (sketches, paper) vs High-fidelity (clickable Figma/React mockups), No-code builders, MVP types (Landing Page - Buffer, Explainer Video - Dropbox, Crowdfunding - Pebble, Concierge, Wizard of Oz, Piecemeal - Groupon, Single-Feature - Airbnb).",
+        "Prototype vs MVP: A prototype tests internal design usability before launch; an MVP goes live to real users in the market to test value & payment willingness."
+      ],
+      "formulas": [],
+      "example": "A campus canteen startup launches a single-feature lunch combo order form during one break period before building a full multi-vendor app."
+    }
+  ],
+  "mustKnow": [
+    "Eric Ries (Lean Startup): MVP gathers maximum validated learning via Build-Measure-Learn with least effort",
+    "Concierge MVP shows manual service openly; Wizard of Oz hides manual operations behind an automated UI",
+    "Investors examine SOM closely to judge realistic 3–5 year traction",
+    "No-code tools: Figma/Adobe XD (clickable UI), Bubble/Glide/Webflow/Adalo (working MVPs)"
+  ]
+},
+  "NOTE-IE-TEJA-U4": {
+  "noteId": "NOTE-IE-TEJA-U4",
+  "subjectId": "IE",
+  "chapter": 4,
+  "title": "I&E Unit 4: Business and Financial Models",
+  "pageCount": 18,
+  "quality": "good",
+  "limited": false,
+  "limitedReason": "",
+  "overview": "I&E Unit 4 · 18 pages · Business models, Ash Maurya's 9-block Lean Canvas, Business Plan (Sales, People, Financial), Cost types, Unit Economics (LTV, CAC, Payback), Economies of Scale, Pricing & Retention, and Go-To-Market (GTM) strategy.",
+  "topics": [
+    {
+      "title": "★★★ High-Yield Exam Questions (Most Likely)",
+      "summary": "Top 8 high-priority Unit 4 questions plus 4 financial numericals (16 solved questions total).",
+      "points": [
+        "Discuss the key components of a Go-To-Market (GTM) strategy and explain suitable channels including B2B channels. ★★★",
+        "Explain the 9-block Lean Canvas Model and build one for a startup. ★★★",
+        "Define a Business Plan, explain why it is needed, and discuss its key components (Sales Plan, People Plan, Financial Plan). ★★★",
+        "Discuss fixed, variable, and semi-variable costs involved in preparing a financial plan. ★★★",
+        "Explain the concept of Unit Economics (Iron Law, CAC, Contribution Margin, LTV) and why it matters. ★★★",
+        "Examine Economies of Scale and how spreading fixed costs lowers average unit cost. ★★★",
+        "Analyse why startups validate willingness to pay before pricing ★★★ & why customer retention drives financial health. ★★★"
+      ],
+      "formulas": [
+        "Gross Margin (%) = [(AOV − COGS) ÷ AOV] × 100",
+        "Contribution Margin = Revenue per order − All Variable Costs (COGS + shipping + fees + returns)",
+        "SaaS LTV = Monthly ARPU × Gross Margin × (1 ÷ Monthly Churn)",
+        "CAC Payback (months) = CAC ÷ (Monthly ARPU × Gross Margin)",
+        "Economies of Scale: Average Cost = [Fixed Cost + (VC × Q)] ÷ Q"
+      ],
+      "example": "Lean Canvas (Ash Maurya) swaps 4 BMC blocks (Key Partners, Activities, Resources, Relationships) with Problem, Solution, Key Metrics, and Unfair Advantage."
+    },
+    {
+      "title": "Core Technical Principles & Syllabus Breakdown",
+      "summary": "Essential GTM, pricing, cost classification, and financial template workflows from Unit 4.",
+      "points": [
+        "Business Model vs Business Plan: Model = 1-page value creation logic tested fast; Plan = detailed multi-page operational & 3–5 yr financial blueprint.",
+        "GTM Strategy: 1) Select Direct (outbound B2B enterprise/LinkedIn demos), Indirect (partners/resellers), or Digital (SEO/app) channels; 2) Digital storefront & credibility; 3) Acquisition funnel (Awareness → Interest → Consideration → Conversion → Retention).",
+        "Iron Law of Unit Economics: If direct unit contribution is negative, scaling sales volume only multiplies losses.",
+        "Types of Economies of Scale: Technical, Purchasing (bulk discounts), Managerial, Financial, Marketing, and Network economies."
+      ],
+      "formulas": [
+        "Monthly BEP Units = Monthly Fixed Cost ÷ (Selling Price − Variable Cost)"
+      ],
+      "example": "Zomato combined mobile app (digital), city merchant onboarding teams (direct), and payment partners (indirect); B2B HR SaaS startups use LinkedIn enterprise demos."
+    }
+  ],
+  "mustKnow": [
+    "9 Lean Canvas blocks: Problem, Customer Segments, UVP, Solution, Channels, Revenue Streams, Cost Structure, Key Metrics, Unfair Advantage",
+    "SaaS LTV uses (1 / Churn Rate) alongside Monthly ARPU and Gross Margin %",
+    "Semi-variable costs combine a fixed base fee with usage-based charges (e.g. electricity/cloud tiers)",
+    "Lowering churn increases LTV, accelerates CAC payback, and boosts investor confidence"
+  ]
+},
+  "NOTE-IE-TEJA-U5": {
+  "noteId": "NOTE-IE-TEJA-U5",
+  "subjectId": "IE",
+  "chapter": 5,
+  "title": "I&E Unit 5: Startups and IPR",
+  "pageCount": 22,
+  "quality": "good",
+  "limited": false,
+  "limitedReason": "",
+  "overview": "I&E Unit 5 · 22 pages · Indian Patent grant procedure, NISP 2019, Startup Mentors & Founding Teams, Pitch Decks & Elevator Pitch, DPIIT Registration, Founders' Agreement, Startup Lifecycle, IPR layering (AI app), Licensing, and 4 IPR/Equity numericals.",
+  "topics": [
+    {
+      "title": "★★★ High-Yield Exam Questions (Most Likely)",
+      "summary": "Top 7 three-star questions plus 13 additional syllabus questions & numericals (20 solved questions total).",
+      "points": [
+        "Discuss the procedure for granting patents in India (Forms 1, 2, 9, 18, 18-month publication, FER, grant & 20-year term). ★★★",
+        "Explain the National Innovation and Startup Policy (NISP) 2019 and its key features for HEIs. ★★★",
+        "Explain the importance and role of mentors in building a startup founding team. ★★★",
+        "What are the key elements of a venture pitch deck (10–15 slides) and a 60-second elevator pitch? ★★★",
+        "Explain the startup registration process in India and DPIIT recognition benefits (80% patent fee rebate, tax exemptions). ★★★",
+        "Define a Founders' Agreement and explain key startup legal/financial documents (vesting, IP assignment, MoA/AoA). ★★★"
+      ],
+      "formulas": [
+        "Post-Money Valuation = Pre-Money Valuation + New Investment",
+        "Investor Ownership % = (Investment ÷ Post-Money Valuation) × 100 | Founder Retention = 100% − Investor %",
+        "30-Year Trademark Cost = Initial Registration + 2 Renewal Fees (at Years 10 and 20)",
+        "Royalty Income = Royalty Rate × Net Sales across contract years"
+      ],
+      "example": "Equity Dilution numerical: A startup at ₹5 cr pre-money raising ₹2 cr reaches ₹7 cr post-money valuation -> Investor owns 28.57% and founders retain 71.43%."
+    },
+    {
+      "title": "Core Technical Principles & IPR Portfolio",
+      "summary": "Complete statutory rules for Patents, Copyright, Trademarks, Geographical Indications, DPIIT, and Technology Transfer.",
+      "points": [
+        "India Patent Process (Patents Act, 1970 & Rules 2003): Prior-art search → File Form 1 & Form 2 (Provisional/Complete) → Publish at 18 months (or early via Form 9) → File Form 18 within 48 months → Reply to FER within 6 months → Grant (20 yrs).",
+        "Section 3(k) Exclusion: Computer programs per se, mathematical methods, and business methods are non-patentable unless tied to technical hardware effect.",
+        "DPIIT Startup Eligibility: Pvt Ltd / LLP / Registered Partnership, <10 years old, turnover ≤ ₹100 crore, working on scalable innovation.",
+        "Startup Lifecycle: Ideation → Seed → Startup/Early Traction → Growth → Expansion → Maturity/Exit.",
+        "IP Protection for an AI Mobile App: Copyright (code/UI), Trademark (logo/name), Trade Secrets (datasets/weights), selective Patents (hardware/system integration)."
+      ],
+      "formulas": [
+        "Copyright: Life + 60 years | Patent: 20 years | Trademark & GI: 10 years renewable"
+      ],
+      "example": "A DPIIT-recognized IoT startup submits Form 1, Form 2, Form 9 (early publish), and Form 18 claiming an 80% patent fee rebate."
+    }
+  ],
+  "mustKnow": [
+    "Request for Examination (Form 18) must be filed within 48 months of filing, and FER replies within 6 months",
+    "DPIIT threshold: entity < 10 years old with annual turnover ≤ ₹100 crore",
+    "Software source code is protected under Copyright Act 1957 (not software-per-se patents under Section 3(k))",
+    "Equity dilution divides Investment by Post-Money Valuation (Pre-Money + Investment)"
+  ]
+},
+  "NOTE-IE-TEJA-QB": {
+  "noteId": "NOTE-IE-TEJA-QB",
+  "subjectId": "IE",
+  "chapter": 5,
+  "title": "I&E Semester End Question Bank",
+  "pageCount": 5,
+  "quality": "good",
+  "limited": false,
+  "limitedReason": "",
+  "overview": "I&E Semester End Question Bank · 5 pages · Complete prioritized master bank of 77 exam questions across Units 1–5 (61 theory + 16 numericals) ordered from ★★★ very likely to ★ possible.",
+  "topics": [
+    {
+      "title": "★★★ Priority Unit 1–3 Question Bank Highlights",
+      "summary": "Highest-frequency 5-mark and 10-mark questions across the first three units.",
+      "points": [
+        "Unit 1 (15 Qs): Types of innovations (manufacturing & service) ★★★, Role of entrepreneurs in economic growth ★★★, Women entrepreneurs challenges & support ★★★, Attributes & mindset ★★★, Intrapreneurship ★★★, On-campus startups ★★★ + 4 numericals (ROI, Payback, BEP, NPV).",
+        "Unit 2 (14 Qs): Porter's Five Forces ★★★, SCAMPER on college canteen food wastage ★★★, Design Thinking 5 stages ★★★, Gap & problem identification ★★★, Validating customer-problem fit ★★★, Brainstorming vs Brain Writing ★★★ + 4 numericals.",
+        "Unit 3 (12 Qs): MVP types & lean startup significance ★★★, TAM/SAM/SOM sizing ★★★, Opportunity scope & scale ★★★, Prototype testing & validation ★★★, Global competitor mapping & trends ★★★, Iterating from MVP feedback ★★★ + 4 numericals."
+      ],
+      "formulas": [
+        "Unit 1 BEP: Fixed Cost ÷ (Price − VC) | Unit 2 Healthy LTV:CAC ≥ 3:1 | Unit 3 Market Nesting: TAM ⊃ SAM ⊃ SOM"
+      ],
+      "example": "Each unit PDF includes structured 5-mark answers matching every numbered question in this Question Bank."
+    },
+    {
+      "title": "★★★ Priority Unit 4–5 Question Bank Highlights",
+      "summary": "Highest-frequency Unit 4 and Unit 5 questions including GTM, Lean Canvas, Financial Planning, Patents, NISP, and Dilution.",
+      "points": [
+        "Unit 4 (16 Qs): Go-To-Market (GTM) & B2B channels ★★★, 9-block Lean Canvas ★★★, Business Plan (Sales, People, Financial) ★★★, Types of costs ★★★, Unit Economics ★★★, Economies of Scale ★★★, Willingness to pay & retention ★★★ + 4 numericals.",
+        "Unit 5 (20 Qs): Patent grant procedure in India ★★★, NISP 2019 ★★★, Startup mentors & founding team ★★★, Venture pitch deck & 60s elevator pitch ★★★, DPIIT registration ★★★, Founders' Agreement ★★★ + 4 numericals (Trademark cost, Licensing royalty, Patent lifecycle cost, Equity dilution)."
+      ],
+      "formulas": [
+        "Unit 4 LTV: ARPU × GM × (1 ÷ Churn) | Unit 5 Dilution % = Investment ÷ (Pre-Money + Investment)"
+      ],
+      "example": "Covers every theory and numerical question tested in MR-25 model papers, Mid-1, and Semester End exams."
+    }
+  ],
+  "mustKnow": [
+    "Contains 77 total prioritized questions (15 U1 + 14 U2 + 12 U3 + 16 U4 + 20 U5)",
+    "Questions marked ★★★ represent highest recurrence in MR-25 model & mid papers",
+    "Includes 16 worked numerical archetypes across ROI, NPV, CAC/LTV, TAM/SAM/SOM, Economies of Scale, and Equity Dilution"
+  ]
+},
+  "NOTE-IE-TEJA-PARTA": {
+  "noteId": "NOTE-IE-TEJA-PARTA",
+  "subjectId": "IE",
+  "chapter": 5,
+  "title": "I&E Part A Rapid-Fire (2-Mark Questions)",
+  "pageCount": 6,
+  "quality": "good",
+  "limited": false,
+  "limitedReason": "",
+  "overview": "I&E Part A Rapid-Fire · 6 pages · Concise, scoring 2-mark Part A short answers (8 questions per unit · 40 rapid-fire Q&As across Units 1–5) mapped to Model Paper 1a–1e, Mid-1, and Mid-2 Practice papers.",
+  "topics": [
+    {
+      "title": "Units 1–3 Short Answer Rapid-Fire (2 Marks Each)",
+      "summary": "Crisp 3–4 line definitions, differences, and examples for Part A Q1(a–c).",
+      "points": [
+        "Unit 1 (8 Qs): Innovation vs invention (Model 1a), 4 core features of innovation, Incremental vs Radical vs Disruptive, Servitization (Rolls-Royce Power by the Hour), Intrapreneurship, 4 entrepreneurial attributes (Mid-1 5b), Women entrepreneur challenges (Mid-1 4b), Campus startups (Mid-1 3b).",
+        "Unit 2 (8 Qs): Customer segmentation significance (Model 1b), Market gap & 4 gap types, 12-to-18 customer interview rule, Pivot vs Persevere, Porter's Five Forces (Mid-1 2b), Brainstorming vs Brain writing (Mid-1 1b), SCAMPER checklist (Mid-1 6b), 5 stages of Design Thinking.",
+        "Unit 3 (8 Qs): MVP definition (Model 1c), Direct vs Indirect vs Substitute competitors, TAM/SAM/SOM, Opportunity scope vs potential scale, Low-fi vs High-fi prototypes, No-code tools (Figma, Bubble, Glide, Webflow, Adalo), Prototype testing (Mid-2 Practice 4b), Concierge vs Wizard of Oz MVP."
+      ],
+      "formulas": [
+        "12–18 Customer Rule: Interview 12–18 prospects in discovery to verify recurring pain points."
+      ],
+      "example": "Model Paper 1c: An MVP is the simplest functional, in-market version of a product carrying only core features to collect maximum validated learning at minimal cost."
+    },
+    {
+      "title": "Units 4–5 Short Answer Rapid-Fire (2 Marks Each)",
+      "summary": "Crisp 2-mark definitions and statutory facts for Part A Q1(d–e).",
+      "points": [
+        "Unit 4 (8 Qs): Business Model & 4 Business Plan components (Model 1d), Business Model vs Plan, 4 BMC blocks replaced in Lean Canvas (Problem, Solution, Key Metrics, Unfair Advantage), Fixed/Variable/Semi-variable costs, Iron Law of Unit Economics, LTV/CAC Payback/BEP formulas, Economies of scale, Customer retention.",
+        "Unit 5 (8 Qs): Patent definition & IPR role (Model 1e), NISP 2019 features (Mid-2 2b), Founders' Agreement (Mid-2 3b), Role of mentors (Mid-2 4b), DPIIT criteria (<10 yrs, ≤₹100 cr turnover), 3 patentability rules & Section 3(k) exclusion, Scope of Patent rights, Copyright/Trademark/GI durations."
+      ],
+      "formulas": [
+        "LTV = ARPU × GM × (1 ÷ Churn) | Payback = CAC ÷ (Monthly ARPU × GM) | BEP = FC ÷ (SP − VC)"
+      ],
+      "example": "DPIIT eligibility: Pvt Ltd, LLP, or Registered Partnership < 10 years old, annual turnover ≤ ₹100 crore, working on a scalable innovation."
+    }
+  ],
+  "mustKnow": [
+    "Covers all 40 high-yield 2-mark Part A short answers across Units 1–5",
+    "Direct tags indicate exact Model Paper 1a–1e and Mid-1 / Mid-2 question matches",
+    "Iron Law of Unit Economics: negative unit economics turn volume growth into multiplied losses"
+  ]
+},
+  "NOTE-IE-TEJA-PASS": {
+  "noteId": "NOTE-IE-TEJA-PASS",
+  "subjectId": "IE",
+  "chapter": 5,
+  "title": "I&E Pass Guarantee (21+ Marks)",
+  "pageCount": 1,
+  "quality": "good",
+  "limited": false,
+  "limitedReason": "",
+  "overview": "I&E Pass Guarantee (21+ Marks) · 1 page · Focused 15-question pass strategy (top 3 ★★★ questions per unit) designed to secure 20 marks from two full 10-mark units plus 2-mark Part A answers.",
+  "topics": [
+    {
+      "title": "★★★ Minimum-Effort Pass Strategy (Top 15 Questions)",
+      "summary": "Prepare the top 3 very likely questions from your two strongest units (20 marks) + Part A definitions (2+ marks) to clear 21+ confidently.",
+      "points": [
+        "Unit 1 Top 3: (U1 Q1) Types of innovations with manufacturing/service examples ★★★, (U1 Q2) Role of entrepreneurs in economic development ★★★, (U1 Q3) Women entrepreneurs challenges & support ★★★.",
+        "Unit 2 Top 3: (U2 Q1) Porter's Five Force Model ★★★, (U2 Q2) SCAMPER applied to college canteen food wastage ★★★, (U2 Q3) Design Thinking principles & 5 stages ★★★.",
+        "Unit 3 Top 3: (U3 Q1) Minimum Viable Product (MVP) types & significance ★★★, (U3 Q2) TAM, SAM, and SOM with example ★★★, (U3 Q3) Assessing opportunity scope & potential scale ★★★.",
+        "Unit 4 Top 3: (U4 Q1) Go-To-Market (GTM) components & B2B channels ★★★, (U4 Q2) 9-block Lean Canvas Model ★★★, (U4 Q3) Business Plan (Sales, People, Financial Plans) ★★★.",
+        "Unit 5 Top 3: (U5 Q1) Patent grant procedure in India ★★★, (U5 Q2) NISP 2019 key features ★★★, (U5 Q3) Role of mentors in building a founding team ★★★."
+      ],
+      "formulas": [
+        "Semester Pass Math: 2 Full Unit Part-B Questions (2 × 10M = 20M) + 1 Part-A Short Answer (2M) = 22 Marks."
+      ],
+      "example": "Master any two complete units from the top-3 sets above (e.g. Unit 4: GTM + Lean Canvas + Business Plan AND Unit 5: Patent Process + NISP 2019 + Mentors) plus quick Part A terms."
+    }
+  ],
+  "mustKnow": [
+    "Every single question in this 1-page pack carries ★★★ highest recurrence weightage",
+    "Targeting two best units beats gambling on a single pair in internal-choice Part B questions"
+  ]
+},
+  "NOTE-IE-TEJA-REV": {
+  "noteId": "NOTE-IE-TEJA-REV",
+  "subjectId": "IE",
+  "chapter": 5,
+  "title": "I&E Revision Sheet",
+  "pageCount": 8,
+  "quality": "good",
+  "limited": false,
+  "limitedReason": "",
+  "overview": "I&E Revision Sheet · 8 pages · Complete syllabus topic map (1.1–5.13) with one-line definitions, exact exam keywords, examples, and cross-references to every U1–U5 question.",
+  "topics": [
+    {
+      "title": "Quick Keyword & Topic Map: Units 1–3",
+      "summary": "Rapid 1-line definitions and bullet keywords for syllabus topics 1.1 through 3.6.",
+      "points": [
+        "Unit 1 (1.1–1.11): Innovation vs Invention, Types (Product/Service/Process/Business Model/Disruptive), Culture of Innovation, Bessant & Tidd (Search-Select-Implement-Capture), Entrepreneurship types, Attributes, Intrapreneurship, Economic Role (MSMEs 98%), Women Entrepreneurs, Campus Startups.",
+        "Unit 2 (2.1–2.8): 6 Market Gaps, Segmentation (4 bases), Customer-Problem Fit (Build-Measure-Learn, Pivot vs Persevere), Competitor & Trend Mapping, Porter's Five Forces, Brainstorming / Brain Writing (6-3-5) / Round Robin / SCAMPER, Design Thinking (Empathize-Define-Ideate-Prototype-Test).",
+        "Unit 3 (3.1–3.6): Global Competitors, TAM/SAM/SOM Market Sizing, 5 Scope Dimensions & Scale, Low-fi vs High-fi & No-Code Prototyping, Lean Startup MVP types, User Validation & Root Friction Iteration."
+      ],
+      "formulas": [
+        "Porter Score (Out of 25): 0–10 Low | 11–17 Moderate | 18–25 High Rivalry"
+      ],
+      "example": "Cross-reference shortcuts (e.g. 2.5 Porter -> U2 Q1 & Q11; 3.5 MVP -> U3 Q1, Q6, Q8, Q11) point directly into detailed unit answers."
+    },
+    {
+      "title": "Quick Keyword & Topic Map: Units 4–5",
+      "summary": "Rapid 1-line definitions and bullet keywords for syllabus topics 4.1 through 5.13.",
+      "points": [
+        "Unit 4 (4.1–4.7): Business Models (D2C, Subscription, Freemium, Marketplace, Razor-and-Blade), 9-Block Lean Canvas (Ash Maurya), Business Plan (Sales, People, Financial), Cost Types (Fixed, Variable, Semi-Variable), Unit Economics (CAC, Contribution Margin, LTV, Payback), Economies of Scale, GTM Approach.",
+        "Unit 5 (5.1–5.13): Mentors & Founding Team, 10–15 Slide Pitch Deck & 60s Pitch, DPIIT Registration (<10 yrs, ≤₹100 cr), Startup Funding Ecosystem, Lifecycle Stages, Founders' Agreement, NISP 2019, Patents/Designs/Section 3 exclusions, Patent Grant Forms (1, 2, 9, 18, FER), Copyright (Life+60), Trademark/GI (10 yrs), IP Licensing & Tech Transfer."
+      ],
+      "formulas": [
+        "Lean Canvas Replaces: Partners, Activities, Resources, Relationships → Problem, Solution, Key Metrics, Unfair Advantage"
+      ],
+      "example": "Ideal 2-hour final exam checklist ensuring every MR-25 subtopic keyword appears in your written answers."
+    }
+  ],
+  "mustKnow": [
+    "Maps every single MR-25 syllabus section (1.1 to 5.13) to its exact Unit Q numbers",
+    "Highlights crisp keyword triggers examiners look for in 5-mark & 10-mark evaluations"
+  ]
+},
+  "NOTE-IE-TEJA-QSRC": {
+  "noteId": "NOTE-IE-TEJA-QSRC",
+  "subjectId": "IE",
+  "chapter": 5,
+  "title": "I&E Question Sources & Blueprint Map",
+  "pageCount": 10,
+  "quality": "good",
+  "limited": false,
+  "limitedReason": "",
+  "overview": "I&E Question Sources · 10 pages · Provenance table mapping all 77 Unit 1–5 questions to MR-25 Semester Model Papers, MR-25 Mid-1 (05-09-2026), Mid-2/Practice papers, Teacher Lists, and Syllabus items.",
+  "topics": [
+    {
+      "title": "Paper Provenance & Recurrence Audit (Units 1–5)",
+      "summary": "Shows exactly why top questions earned ★★★ vs ★★ vs ★ ratings based on actual exam appearances.",
+      "points": [
+        "Current-Regulation Papers Tracked: MR-25 Semester Model Paper, MR-25 Mid-1 (05-09-2026), MR-25 Mid-2 & Practice assignments.",
+        "Unit 1 Verified Hotspots: Types of Innovation, Economic Development Role, and Women Entrepreneurs appeared in BOTH MR-25 Sem Model Paper and MR-25 Mid-1 (05-09-2026); Attributes & On-Campus Startups appeared in Mid-1; Intrapreneurship in Model Paper.",
+        "Units 2–5 Verified Hotspots: Tracks every Unit 2–5 question against Model Paper, Mid-1/Mid-2 lists, Teacher Lists, and pure syllabus-only numericals (Q12–15 in U1, Q11–14 in U2, Q9–12 in U3, Q13–16 in U4, Q17–20 in U5)."
+      ],
+      "formulas": [
+        "Priority Legend: ★★★ Very Likely (Model/Mid repeated) · ★★ Likely · ★ Possible / Syllabus Numericals"
+      ],
+      "example": "Use this map during final revision to prioritize questions sourced directly from Current-Regulation Papers before optional syllabus numericals."
+    }
+  ],
+  "mustKnow": [
+    "Every question in Unit 1–5 PDFs is traced to MR-25 Model Papers, Mid-1 (05-09-2026), Mid-2, or Syllabus",
+    "Numerical exercises (marked ★) come straight from quantitative syllabus applications"
+  ]
+},
+  "NOTE-IE-TEJA-NOTES": {
+  "noteId": "NOTE-IE-TEJA-NOTES",
+  "subjectId": "IE",
+  "chapter": 5,
+  "title": "I&E Structured Notes (Full Syllabus)",
+  "pageCount": 58,
+  "quality": "good",
+  "limited": false,
+  "limitedReason": "",
+  "overview": "I&E Structured Notes · 58 pages · Complete syllabus-ordered textbook reference covering topics 1.1 through 5.13 with structured comparison tables, diagrams, solved numericals, and Indian startup examples.",
+  "topics": [
+    {
+      "title": "Complete Syllabus Sequence: Units 1–3 (Topics 1.1–3.6)",
+      "summary": "Covers Innovation & Entrepreneurship fundamentals, Problem Discovery, Ideation, Market Sizing, and Prototyping in exact MR-25 order.",
+      "points": [
+        "Unit 1 (1.1–1.11): Invention vs Innovation comparison tables, innovation types, culture barriers, Bessant & Tidd's 4 stages, entrepreneurship types, intrapreneurial leadership, MSME economic impact, women entrepreneurship, and campus startups + ROI/Payback/BEP/NPV solutions.",
+        "Unit 2 (2.1–2.8): Market gap taxonomy, customer segmentation bases, Build-Measure-Learn fit validation, industry trend tracking, Porter's Five Forces, SCAMPER (food waste case study), Brainstorming vs Brain Writing (6-3-5), Design Thinking + Porter/CAC/LTV/BEP numericals.",
+        "Unit 3 (3.1–3.6): Global competitor mapping, TAM/SAM/SOM hierarchy, opportunity scope & scale dimensions, low-fi/high-fi & no-code prototyping tools, Lean Startup MVP types (Concierge, Wizard of Oz, Buffer, Dropbox, Zappos, Airbnb), and validation feedback loops."
+      ],
+      "formulas": [
+        "Core Unit 1–3 Formulas: ROI, Payback, BEP, NPV (12% PVIFA), LTV:CAC, Expected MVP ROI, TAM/SAM/SOM"
+      ],
+      "example": "Page 1 opens with a 36-topic indexed Table of Contents matching every single MR-25 syllabus module from 1.1 to 5.13."
+    },
+    {
+      "title": "Complete Syllabus Sequence: Units 4–5 (Topics 4.1–5.13)",
+      "summary": "Covers Business & Financial Modeling, Unit Economics, Go-To-Market Strategy, Indian Startup Policy, and IPR law in full depth.",
+      "points": [
+        "Unit 4 (4.1–4.7): Business model archetypes, 9-block Lean Canvas model (Ash Maurya), Business Plan (Sales, People, Financial), cost classifications, profitability templates, Unit Economics (ARPU, GM, Churn, LTV, CAC Payback), Economies of Scale, financial ratios, and B2B/B2C GTM strategy.",
+        "Unit 5 (5.1–5.13): Mentors & founding team design, 10–15 slide pitch decks & 60s pitch script, DPIIT recognition via Startup India & NSWS, government schemes & VC funding, lifecycle stages, Founders' Agreement, NISP 2019, Indian Patent Office filing workflow (Forms 1, 2, 9, 18, FER), AI-app layered IP, Copyright/Trademark/GI terms, and licensing/tech transfer."
+      ],
+      "formulas": [
+        "Core Unit 4–5 Formulas: Gross Margin %, Contribution Margin, SaaS LTV, Payback Period, Average Unit Cost, Equity Dilution"
+      ],
+      "example": "Full 58-page standalone textbook companion with every figure, table, Indian startup case study, and numerical solution."
+    }
+  ],
+  "mustKnow": [
+    "Contains all 36 syllabus modules (1.1–5.13) in official MGIT MR-25 order",
+    "Combines all 5 units, comparison tables, diagrams, and 16 worked numericals in one PDF"
   ]
 }
 };

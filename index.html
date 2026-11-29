@@ -14,21 +14,18 @@
   <meta property="og:title" content="MGIT PYQ Hub — CSE Semester III">
   <meta property="og:description" content="Scoped notes, PYQs, flashcards and interactive practice for MGIT CSE Semester III (MR-25).">
   <meta property="og:url" content="https://mgit-pyq-hub.vercel.app/">
-  <meta property="og:image" content="https://mgit-pyq-hub.vercel.app/assets/og-image.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MGIT PYQ Hub — CSE Semester III study resources">
-  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="MGIT PYQ Hub — CSE Semester III">
   <meta name="twitter:description" content="Scoped notes, PYQs, flashcards and interactive practice for MGIT CSE Semester III (MR-25).">
-  <meta name="twitter:image" content="https://mgit-pyq-hub.vercel.app/assets/og-image.png">
   
   <!-- Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%9B%EF%B8%8F%3C/text%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg">
   
   <!-- Google Fonts: Plus Jakarta Sans & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- FontAwesome Icons for clean academic glyphs -->
@@ -36,6 +33,9 @@
   
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="css/theme-dark.css">
+  <link rel="stylesheet" href="css/study-library.css">
+  <link rel="stylesheet" href="party-celebration.css">
+  <meta name="theme-color" content="#eef4f7">
   <!-- Anti-FOUC Early Theme Initializer -->
   <script>
     (function() {
@@ -44,8 +44,6 @@
         if (params.get('theme') === 'reset') {
           localStorage.removeItem('mgit_theme');
           localStorage.removeItem('mgit-theme');
-          localStorage.removeItem('mgit_dark_intro_seen');
-          localStorage.removeItem('mgit-dark-intro');
         }
         var saved = localStorage.getItem('mgit_theme') || localStorage.getItem('mgit-theme');
         if (saved === 'dark') {
@@ -84,7 +82,6 @@
 
   <!-- Progressive Web App (PWA) Manifest & Meta (Feature 1) -->
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#1e3a8a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="MGIT PYQ Hub">
@@ -95,7 +92,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
 
   <!-- Marked.js for GitHub Flavored Markdown rendering -->
-  <script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
 
   <!-- Vercel Web Analytics (production only; avoids 404s on local static servers) -->
   <script>
@@ -120,25 +117,20 @@
   </script>
 </head>
 <body>
-  <!-- Ambient Dynamic Drifting Gradient Background (Feature 10) -->
-  <div class="bg-blobs-layer" aria-hidden="true">
-    <div class="ambient-blob blob-pink"></div>
-    <div class="ambient-blob blob-purple"></div>
-    <div class="ambient-blob blob-blue"></div>
-  </div>
+  <a class="skip-link" href="#studyResources">Skip to study resources</a>
 
   <!-- Top Navigation Header -->
   <header class="site-header">
     <div class="header-inner">
-      <div class="brand-group" id="brandHomeLink" role="button" tabindex="0" title="MGIT PYQ Hub Home">
-        <div class="brand-seal">
-          <i class="fa-solid fa-graduation-cap"></i>
-        </div>
-        <div class="brand-info">
-          <h1 class="brand-name">MGIT PYQ Hub</h1>
-          <p class="brand-sub">CSE Semester III &bull; MR-25</p>
-        </div>
-      </div>
+      <h1 class="library-brand">
+        <button type="button" class="brand-group" id="brandHomeLink" aria-label="MGIT PYQ Hub home">
+          <span class="brand-seal" aria-hidden="true"><i class="fa-solid fa-graduation-cap"></i></span>
+          <span class="brand-info">
+            <span class="brand-name">MGIT PYQ Hub</span>
+            <span class="brand-sub">CSE Semester III &bull; MR-25</span>
+          </span>
+        </button>
+      </h1>
 
       <div class="header-actions">
         <!-- Dark Mode Theme Toggle (beside Drive folder button) -->
@@ -179,66 +171,50 @@
   </header>
 
   <!-- Main Application Container -->
-  <main class="main-container">
+  <main class="main-container" id="studyResources" tabindex="-1">
 
     <!-- Exam Selector Hero Section (Feature 2) -->
     <section class="exam-selector-section" id="examSelectorSection">
-      <div class="exam-selector-header">
-        <div class="welcome-badge-pill">
-          <i class="fa-solid fa-sparkles"></i> <span>MGIT &bull; CSE Department &bull; MR-25</span>
+      <div class="library-hero">
+        <div class="exam-selector-header">
+          <p class="library-course">Computer Science &amp; Engineering</p>
+          <h2 class="exam-selector-title">Semester III<br>study library</h2>
+          <p class="exam-selector-desc">Lecture notes, past papers, and revision practice for the MR-25 syllabus.</p>
+          <div id="continueExamChipWrap" class="continue-chip-wrap" style="display: none;">
+            <button type="button" class="continue-exam-chip" id="continueExamChip">
+              <span id="continueChipText">Resume studying</span><span aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
         </div>
-        <h2 class="exam-selector-title">Category-Based Learning</h2>
-        <p class="exam-selector-desc">What are you preparing for? Pick a category — Mid-1, Mid-2, or Semester End — to unlock scoped notes, PYQs, and interactive practice.</p>
-        
-        <div id="continueExamChipWrap" class="continue-chip-wrap" style="display: none;">
-          <button type="button" class="continue-exam-chip" id="continueExamChip">
-            <i class="fa-solid fa-bolt"></i> <span id="continueChipText">Resume Semester End</span> <i class="fa-solid fa-arrow-right"></i>
-          </button>
+        <div class="library-art" aria-hidden="true">
+          <div class="library-stack">
+            <span class="library-sheet sheet-back"></span>
+            <span class="library-sheet sheet-middle"></span>
+            <span class="library-sheet sheet-cover"><span class="cover-mark">III</span></span>
+          </div>
         </div>
       </div>
 
+      <h3 class="library-section-heading">Choose your exam</h3>
       <div class="exam-cards-grid" id="examCardsGrid">
-        <!-- Semester End (Ongoing Highlight) -->
-        <div class="exam-card glass-panel exam-card-upcoming" data-exam-id="sem" role="button" tabindex="0" aria-label="Start Semester End preparation - ongoing exam">
-          <div class="exam-card-header">
-            <span class="exam-upcoming-badge"><i class="fa-solid fa-fire"></i> Ongoing</span>
-          </div>
-          <div class="exam-card-icon-wrap exam-icon-sem">
-            <i class="fa-solid fa-award"></i>
-          </div>
-          <h3 class="exam-card-name">Semester End</h3>
-          <p class="exam-card-meta">Your ongoing exam: prepare across all five units with in-depth theory &amp; PYQs.</p>
-          <div class="exam-card-footer">
-            <span>Start Sem End Prep</span>
-            <i class="fa-solid fa-arrow-right"></i>
-          </div>
-        </div>
-
-        <!-- Mid-1 -->
-        <div class="exam-card glass-panel" data-exam-id="mid1" role="button" tabindex="0" aria-label="Start Mid-1 preparation">
-          <div class="exam-card-icon-wrap exam-icon-mid1">
-            <i class="fa-solid fa-book-bookmark"></i>
-          </div>
-          <h3 class="exam-card-name">Mid-1</h3>
-          <p class="exam-card-meta">Revise your first internal examination syllabus with focused unit coverage.</p>
-          <div class="exam-card-footer">
-            <span>Start Mid-1 Prep</span>
-            <i class="fa-solid fa-arrow-right"></i>
-          </div>
-        </div>
-
-        <!-- Mid-2 -->
-        <div class="exam-card glass-panel" data-exam-id="mid2" role="button" tabindex="0" aria-label="Start Mid-2 preparation">
-          <div class="exam-card-icon-wrap exam-icon-mid2">
-            <i class="fa-solid fa-graduation-cap"></i>
-          </div>
-          <h3 class="exam-card-name">Mid-2</h3>
-          <p class="exam-card-meta">Revise the second internal examination syllabus with high-yield topic coverage.</p>
-          <div class="exam-card-footer">
-            <span>Start Mid-2 Prep</span>
-            <i class="fa-solid fa-arrow-right"></i>
-          </div>
-        </div>
+        <button type="button" class="exam-card" data-exam-id="sem" aria-label="Semester End, all five units">
+          <span class="exam-card-icon-wrap exam-icon-sem"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></span>
+          <span class="exam-card-name">Semester End</span>
+          <span class="exam-card-meta">All five units</span>
+          <span class="exam-open-arrow" aria-hidden="true">&nearr;</span>
+        </button>
+        <button type="button" class="exam-card" data-exam-id="mid1" aria-label="Mid-1, units 1 and 2 and the first half of unit 3">
+          <span class="exam-card-icon-wrap exam-icon-mid1"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
+          <span class="exam-card-name">Mid-1</span>
+          <span class="exam-card-meta">Units 1&ndash;2 and the first half of Unit 3</span>
+          <span class="exam-open-arrow" aria-hidden="true">&nearr;</span>
+        </button>
+        <button type="button" class="exam-card" data-exam-id="mid2" aria-label="Mid-2, the second half of unit 3 and units 4 and 5">
+          <span class="exam-card-icon-wrap exam-icon-mid2"><i class="fa-solid fa-bookmark" aria-hidden="true"></i></span>
+          <span class="exam-card-name">Mid-2</span>
+          <span class="exam-card-meta">Second half of Unit 3 and Units 4&ndash;5</span>
+          <span class="exam-open-arrow" aria-hidden="true">&nearr;</span>
+        </button>
       </div>
     </section>
 
@@ -247,7 +223,7 @@
       <div class="active-banner-content">
         <span class="active-banner-tag" id="bannerExamTag">Semester End</span>
         <span class="active-banner-divider">•</span>
-        <span class="active-banner-sub" id="bannerExamSubtitle">Your ongoing exam: complete syllabus coverage across all 5 units</span>
+        <span class="active-banner-sub" id="bannerExamSubtitle">Complete syllabus across all five units</span>
       </div>
       <button type="button" class="btn-switch-exam" id="bannerChangeExamBtn" title="Switch Examination Target">
         <i class="fa-solid fa-repeat"></i>
@@ -259,7 +235,7 @@
     <section class="subjects-section" id="subjectsSection">
       <div class="section-title-wrap">
         <h3 class="section-title">Subjects</h3>
-        <p class="section-subtitle">Select a subject to access chapter-wise PYQs, notes, and study resources.</p>
+        <p class="section-subtitle">Find notes and past questions by subject.</p>
       </div>
 
       <div class="subjects-grid" id="subjectsGrid">
@@ -270,14 +246,8 @@
     <!-- Quiz Time (single practice entry point, after all 7 subjects) -->
     <div class="practice-fun-division" id="practiceFunDivision" style="display: none;">
       <div class="practice-fun-card" id="practiceFunCard">
-        <div class="practice-fun-shine"></div>
         <div class="practice-fun-content">
-          <div class="practice-hint-tag">
-            <i class="fa-solid fa-wand-magic-sparkles"></i> <span>Fast-track revision with flashcards for your ongoing semester end exam</span>
-          </div>
           <h3 class="practice-fun-title">Fast Recap</h3>
-          <p class="practice-fun-hook">Revise key concepts, definitions &amp; formulas rapidly.</p>
-          <p class="practice-fun-sub">Master high-yield theory, theorems &amp; recurring patterns across all 5 units.</p>
           <div class="quiz-time-choices">
             <button type="button" class="quiz-time-choice" id="quizTimeQuizBtn" style="display: none;">
               <span class="quiz-choice-icon"><i class="fa-solid fa-circle-question"></i></span>
@@ -290,29 +260,6 @@
               <i class="fa-solid fa-arrow-right quiz-choice-arrow" aria-hidden="true"></i>
             </button>
           </div>
-        </div>
-        <div class="practice-fun-mascot-peek">
-          <svg class="cat-peek-svg" viewBox="0 0 100 100" width="85" height="85" aria-hidden="true" focusable="false">
-            <ellipse cx="50" cy="58" rx="34" ry="28" fill="#ea580c" />
-            <ellipse cx="50" cy="65" rx="20" ry="16" fill="#fef3c7" />
-            <polygon points="26,42 16,14 42,32" fill="#c2410c" />
-            <polygon points="28,39 20,20 40,32" fill="#f472b6" />
-            <polygon points="74,42 84,14 58,32" fill="#c2410c" />
-            <polygon points="72,39 80,20 60,32" fill="#f472b6" />
-            <g class="cat-eye"><ellipse cx="38" cy="52" rx="4.5" ry="6" fill="#1e293b" /><circle cx="36.5" cy="50" r="1.8" fill="#ffffff" /></g>
-            <g class="cat-eye"><ellipse cx="62" cy="52" rx="4.5" ry="6" fill="#1e293b" /><circle cx="60.5" cy="50" r="1.8" fill="#ffffff" /></g>
-            <polygon points="50,60 47,56 53,56" fill="#f43f5e" />
-            <path d="M45 62 Q47.5 65 50 62.5 Q52.5 65 55 62" stroke="#78350f" stroke-width="1.8" fill="none" stroke-linecap="round" />
-            <line x1="28" y1="58" x2="12" y2="55" stroke="#78350f" stroke-width="1.2" stroke-linecap="round" />
-            <line x1="27" y1="62" x2="11" y2="62" stroke="#78350f" stroke-width="1.2" stroke-linecap="round" />
-            <line x1="72" y1="58" x2="88" y2="55" stroke="#78350f" stroke-width="1.2" stroke-linecap="round" />
-            <line x1="73" y1="62" x2="89" y2="62" stroke="#78350f" stroke-width="1.2" stroke-linecap="round" />
-            <ellipse cx="36" cy="85" rx="8" ry="6" fill="#fef3c7" stroke="#ea580c" stroke-width="1.5" />
-            <g class="cat-wave-arm">
-              <path d="M72 81 Q82 78 87 69" stroke="#ea580c" stroke-width="7" stroke-linecap="round" fill="none" />
-              <ellipse cx="88" cy="66" rx="6" ry="5.2" fill="#fef3c7" stroke="#ea580c" stroke-width="1.5" />
-            </g>
-          </svg>
         </div>
       </div>
       <div class="practice-fun-footer-row">
@@ -342,7 +289,6 @@
       <div class="mode-selector-wrapper" id="modeSelectorWrapper">
         <div class="mode-selector-intro">
           <h4 class="mode-selector-title">What would you like to study?</h4>
-          <p class="mode-selector-sub">Select a category below to access organized course resources.</p>
         </div>
 
         <div class="mode-choices-grid">
@@ -468,8 +414,6 @@
           </button>
         </div>
       </div>
-      </div>
-
     </section>
 
     <!-- Bottom Divisions -->
@@ -481,7 +425,7 @@
            rel="noopener noreferrer" 
            class="whatsapp-link">
           <i class="fa-brands fa-whatsapp"></i>
-          <span>Got an idea to improve it? Let me know</span>
+          <span>Got an idea? Help improve it</span>
         </a>
       </div>
 
@@ -509,61 +453,9 @@
         </div>
       </div>
     </footer>
+  </main>
 
   
-  <!-- MODAL: Introducing Dark Mode Popup -->
-  <div class="modal-backdrop dark-intro-backdrop" id="darkIntroModal" style="display: none; z-index: 100004;" role="dialog" aria-modal="true" aria-labelledby="darkIntroTitle">
-    <div class="modal-dialog dark-intro-dialog" id="darkIntroDialog">
-      <div class="dark-intro-header">
-        <h3 class="dark-intro-title" id="darkIntroTitle">Introducing Dark Mode</h3>
-        <button type="button" class="dark-intro-close-btn" id="darkIntroCloseBtn" aria-label="Close">&times;</button>
-      </div>
-      <div class="dark-intro-body">
-        <!-- Animated Sun / Moon Stage -->
-        <div class="dark-intro-stage" id="darkIntroStage" aria-hidden="true">
-          <div class="stage-sky">
-            <div class="stage-sun-moon-wrap">
-              <svg class="stage-sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="5"></circle>
-                <line x1="12" y1="1" x2="12" y2="3"></line>
-                <line x1="12" y1="21" x2="12" y2="23"></line>
-                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                <line x1="1" y1="12" x2="3" y2="12"></line>
-                <line x1="21" y1="12" x2="23" y2="12"></line>
-                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-              </svg>
-              <svg class="stage-moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-              </svg>
-            </div>
-            <div class="stage-stars">
-              <span class="star s1">&#10022;</span>
-              <span class="star s2">&#10022;</span>
-              <span class="star s3">&#10022;</span>
-            </div>
-          </div>
-          <div class="stage-preview-mockup">
-            <div class="mockup-bar"></div>
-            <div class="mockup-line line-1"></div>
-            <div class="mockup-line line-2"></div>
-          </div>
-        </div>
-
-        <p class="dark-intro-desc">Study comfortably late at night. Switch themes anytime using the moon icon in the header.</p>
-
-        <div class="dark-intro-actions">
-          <button type="button" class="btn-dark-switch" id="darkIntroSwitchBtn">
-            <i class="fa-solid fa-moon"></i>
-            <span>Switch to Dark mode</span>
-          </button>
-          <button type="button" class="btn-dark-later" id="darkIntroLaterBtn">Later</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- MODAL: Quiz Time mode / subject / unit selector -->
   <!-- ============================================================== -->
   <div class="modal-backdrop" id="practiceSelectorModal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="practiceModalTitle">
@@ -626,7 +518,6 @@
     </div>
   </div>
 
-  </main>
 
   <!-- Floating Gemini AI Button -->
   <button id="floatingGeminiBtn" class="floating-gemini-btn" type="button" title="Open AI Study Assistant" aria-label="Open AI Study Assistant">
@@ -702,34 +593,25 @@
   <!-- ============================================================== -->
   <!-- MODAL: Ask with AI Choice Modal (F3: ChatGPT #1, Gemini #2, In-Built #3) -->
   <!-- ============================================================== -->
-  <div class="modal-backdrop" id="askWithModal" style="display: none; z-index: 100003;" role="dialog" aria-modal="true" aria-labelledby="askWithModalTitle">
+  <dialog class="modal-backdrop" id="askWithModal" aria-labelledby="askWithModalTitle">
     <div class="modal-dialog small-dialog ask-with-dialog">
       <div class="modal-header">
-        <h4 class="modal-dialog-title" id="askWithModalTitle"><i class="fa-solid fa-wand-magic-sparkles"></i> Ask with:</h4>
+        <h4 class="modal-dialog-title" id="askWithModalTitle"><i class="fa-solid fa-wand-magic-sparkles"></i> Ask with AI</h4>
         <button type="button" class="modal-close-btn" id="closeAskWithModalBtn" aria-label="Close">&times;</button>
       </div>
       <div class="modal-body" style="padding: 16px 20px;">
-        <!-- Soft green copied strip -->
-        <div class="ask-copied-strip" id="askCopiedStrip" role="status" aria-live="polite">
-          <i class="fa-solid fa-circle-check"></i>
-          <span>Question copied to clipboard</span>
+        <div class="ask-copy-tools">
+          <button type="button" class="btn-action-secondary" id="askCopyFallbackBtn"><i class="fa-regular fa-copy" aria-hidden="true"></i> Copy question</button>
+          <span id="askCopyStatus" role="status"></span>
+          <textarea id="askCopyFallbackText" readonly hidden rows="3" aria-label="Question to copy"></textarea>
         </div>
-        <div class="ask-copy-fallback" id="askCopyFallback" style="display: none;">
-          <p>Couldn't copy automatically. Select the text below and copy it.</p>
-          <textarea id="askCopyFallbackText" readonly rows="4" aria-label="Question text to copy"></textarea>
-          <button type="button" class="btn-action-primary" id="askCopyFallbackBtn">
-            <i class="fa-regular fa-copy"></i> Copy question
-          </button>
-        </div>
-        <p class="ask-with-subcue">Paste it in the app if the question doesn't appear automatically.</p>
-
         <!-- Options: 1. ChatGPT, 2. Gemini, separator, 3. In-Built AI -->
         <div class="ask-with-options">
           <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" class="ask-with-card chatgpt-ai" id="askOptionChatgpt">
             <div class="ask-with-icon"><i class="fa-solid fa-bolt"></i></div>
             <div class="ask-with-info">
               <strong>ChatGPT</strong>
-              <span id="chatgptSub">Opens ChatGPT with question ready</span>
+              <span id="chatgptSub">Open ChatGPT with this question</span>
             </div>
             <i class="fa-solid fa-arrow-up-right-from-square ask-ext-icon"></i>
           </a>
@@ -738,7 +620,7 @@
             <div class="ask-with-icon"><i class="fa-brands fa-google"></i></div>
             <div class="ask-with-info">
               <strong>Google Gemini</strong>
-              <span id="geminiSub"><strong>Copy question, open Gemini and paste</strong></span>
+              <span id="geminiSub">Copy this question and paste it in Gemini</span>
             </div>
             <i class="fa-solid fa-arrow-up-right-from-square ask-ext-icon"></i>
           </a>
@@ -753,14 +635,14 @@
             </div>
             <div class="ask-with-info">
               <strong>In-Built Study Assistant</strong>
-              <span>Pre-typed question &bull; Instant answer powered by Gemini</span>
+              <span>Get an answer here using Gemini</span>
             </div>
             <i class="fa-solid fa-arrow-right ask-ext-icon"></i>
           </button>
         </div>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- ============================================================== -->
   <!-- MODAL: View Solution Modal -->
@@ -1067,9 +949,9 @@
 
             <form id="geminiQueryForm" class="gemini-modern-input-bar">
               <!-- Hidden File Input for Local Files / Photo -->
-              <input type="file" id="geminiCameraInput" accept="image/*,.pdf,.doc,.docx,.txt" style="display: none;">
+              <input type="file" id="geminiCameraInput" accept="image/jpeg,image/png,image/webp" style="display: none;">
               
-              <button type="button" class="gemini-tool-btn" id="geminiCameraBtn" title="Attach a question paper, notes or photo" aria-label="Attach a file">
+              <button type="button" class="gemini-tool-btn" id="geminiCameraBtn" title="Attach a JPEG, PNG, or WebP image up to 3 MB" aria-label="Attach an image">
                 <i class="fa-solid fa-plus"></i>
               </button>
               
@@ -1077,12 +959,8 @@
                 <i class="fa-solid fa-microphone"></i>
               </button>
 
-              <!-- Animated Rotating Input Field Wrap -->
               <div class="gemini-input-field-wrap">
-                <input type="text" id="geminiQueryInput" class="gemini-text-field" required autocomplete="off" autocorrect="off" aria-label="Ask the AI Study Assistant">
-                <div class="animated-placeholder-track" id="animatedPlaceholderTrack">
-                  <span class="animated-placeholder-text" id="animatedPlaceholderText">Ask anything about DM...</span>
-                </div>
+                <input type="text" id="geminiQueryInput" name="study-question" placeholder="Ask a study question&hellip;" class="gemini-text-field" required autocomplete="off" autocorrect="off" aria-label="Ask the AI Study Assistant">
               </div>
 
               <button type="submit" class="gemini-submit-btn" id="geminiSendBtn" title="Send question" aria-label="Send question">
@@ -1096,30 +974,6 @@
     </div>
   </div>
 
-  <!-- ============================================================== -->
-  <!-- Interactive Onboarding Spotlight Tour -->
-  <!-- ============================================================== -->
-  <div id="tourOverlay" class="tour-overlay" style="display: none;"></div>
-  <div id="tourSpotlight" class="tour-spotlight" style="display: none;"></div>
-  <div id="tourTooltip" class="tour-tooltip" style="display: none;" role="dialog" aria-live="polite">
-    <div class="tour-tooltip-header">
-      <span class="tour-step-badge" id="tourStepBadge">Step 1 of 5</span>
-      <button type="button" class="tour-close-btn" id="tourSkipBtn" title="Skip tour" aria-label="Skip tour">&times;</button>
-    </div>
-    <h4 class="tour-title" id="tourTitle">Your full Drive folder</h4>
-    <p class="tour-desc" id="tourDesc">Tap here to open every verified paper and note folder in Google Drive.</p>
-    <div class="tour-footer">
-      <button type="button" class="btn-tour-secondary" id="tourPrevBtn" disabled>
-        <i class="fa-solid fa-chevron-left"></i> <span>Previous</span>
-      </button>
-      <button type="button" class="btn-tour-primary" id="tourNextBtn">
-        <span>Next</span> <i class="fa-solid fa-chevron-right"></i>
-      </button>
-    </div>
-  </div>
-
-  <!-- Toast Notification Container -->
-  
   <!-- ============================================================== -->
   <!-- FULLSCREEN PRACTICE SESSION SCREEN (Features 3, 4, 5, 6) -->
   <!-- ============================================================== -->
@@ -1180,7 +1034,7 @@
             <!-- Input Container for Fill-in-the-Blank -->
             <form class="q-fib-form" id="sessionFibForm" style="display: none;">
               <div class="fib-input-wrap">
-                <input type="text" id="sessionFibInput" class="fib-input" placeholder="Type your answer here..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                <input type="text" id="sessionFibInput" class="fib-input" name="session-answer" placeholder="Type your answer here…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type your answer">
                 <button type="submit" class="btn-fib-submit" id="sessionFibSubmitBtn">Check Answer</button>
               </div>
             </form>
@@ -1417,7 +1271,7 @@
       <div class="notes-reader-toolbar">
         <div class="notes-reader-search-wrap">
           <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-          <input type="search" id="notesReaderSearch" class="notes-reader-search" placeholder="Search inside this note..." autocomplete="off" aria-label="Search inside this note">
+        <input type="search" id="notesReaderSearch" class="notes-reader-search" name="note-search" placeholder="Search inside this note…" autocomplete="off" aria-label="Search inside this note">
         </div>
         <span class="notes-reader-count" id="notesReaderSearchCount"></span>
       </div>
@@ -1425,7 +1279,7 @@
         <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
         <span>This note is handwritten or scanned. The OCR text may be incomplete — use “Open original” to read the source page.</span>
       </div>
-      <div class="notes-reader-body" id="notesReaderBody"></div>
+      <div class="notes-reader-body" id="notesReaderBody" aria-live="polite" aria-busy="false"></div>
       <div class="notes-reader-footer">
         <span id="notesReaderFooterMeta"></span>
         <button type="button" class="notes-reader-top" id="notesReaderTopBtn">Back to top</button>
@@ -1451,23 +1305,31 @@
     </div>
   </div>
 
-  <div class="toast-container" id="toastContainer"></div>
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="false"></div>
+
+  <dialog class="party-celebration-overlay" id="dec2Celebration" aria-labelledby="dec2CelebrationTitle" aria-describedby="dec2CelebrationMessage">
+    <div class="party-celebration-backdrop" data-celebration-dismiss></div>
+    <section class="party-celebration-card">
+      <button class="party-celebration-close" id="dec2CelebrationClose" type="button" aria-label="Close celebration">&times;</button>
+      <div class="party-celebration-icon" aria-hidden="true">🎉</div>
+      <h2 id="dec2CelebrationTitle">finally we did it</h2>
+      <p id="dec2CelebrationMessage">thanx for utilizing this source, hope you like it</p>
+      <button class="party-celebration-continue" id="dec2CelebrationContinue" type="button">Continue studying</button>
+    </section>
+    <div class="party-celebration-confetti" id="dec2CelebrationConfetti" aria-hidden="true"></div>
+  </dialog>
 
   <!-- Application Scripts -->
-  <script src="pyq-data.js"></script>
+  <script src="data/pyq-runtime.js"></script>
   <script src="notes-content-index.js"></script>
-  <script src="notes-summaries.js"></script>
   <script src="scope-map.js"></script>
   <script src="rich-text.js"></script>
   <script src="mascot.js"></script>
   <script src="activity-tracker.js"></script>
-  <script src="data/mid2-practice.js"></script>
-  <script src="data/sem-practice.js"></script>
-  <script src="data/mid1-practice.js"></script>
-  <script src="popup-manager.js"></script>
   <script src="practice-runner.js"></script>
   <script src="pwa-install.js"></script>
   <script src="theme.js"></script>
   <script src="app.js"></script>
+  <script src="party-celebration.js"></script>
 </body>
 </html>

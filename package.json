@@ -1,6 +1,7 @@
 {
   "scripts": {
     "stamp": "node scripts/stamp-build.js",
+    "build:runtime-data": "node scripts/split-runtime-data.js",
     "verify": "node scripts/verify-all.js"
   },
   "dependencies": {

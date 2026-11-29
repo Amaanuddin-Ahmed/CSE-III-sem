@@ -105,8 +105,13 @@ CSE-III-sem/
    git clone https://github.com/Amaanuddin-Ahmed/CSE-III-sem.git
    cd CSE-III-sem
    ```
-2. Open [`index.html`](index.html) in any modern web browser:
-   - On Windows: Double-click `index.html` or run `start index.html` in PowerShell.
+2. Start the local preview server from the repository folder:
+   ```bash
+   node server.js
+   ```
+3. Open [http://127.0.0.1:5050](http://127.0.0.1:5050) in a browser. The question banks load on demand over HTTP, so opening `index.html` directly with `file://` will not load PYQs.
+
+When you update the source question data in `pyq-data.js`, run `npm run build:runtime-data` before pushing so the per-subject browser data stays in sync.
 
 ---
 

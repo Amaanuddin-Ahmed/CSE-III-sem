@@ -1,5 +1,4 @@
 {
-  "version": "v2026.11.26-ui-mobile-vercel-cleanup-2",
-  "commit": "fix(vercel,ui): restore data/solutions/*.json via /solutions/ in .vercelignore, refresh Fast Recap/Quiz Time card on exam switches, polish mobile unit wrapping and breadcrumbs",
-  "generatedAt": "2026-11-26T01:11:00.000Z"
+  "version": "v2026.11.29-ie-notes-1",
+  "generatedAt": "2026-11-29T16:25:00.000Z"
 }

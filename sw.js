@@ -8,42 +8,42 @@
  * - External Drive, Gemini and Tally requests always go straight to the network.
  */
 
-const CACHE_NAME = 'mgit-hub-v2026.11.26-ui-mobile-vercel-cleanup-2';
+const CACHE_NAME = 'mgit-hub-v2026.11.29-ie-notes-1';
 
 const STATIC_ASSETS = [
   './',
   'index.html',
   'style.css',
+  'party-celebration.css',
   'css/theme-dark.css',
+  'css/study-library.css',
   'theme.js',
   'app.js',
-  'popup-manager.js',
+  'party-celebration.js',
   'scope-map.js',
   'rich-text.js',
   'mascot.js',
   'activity-tracker.js',
   'practice-runner.js',
   'pwa-install.js',
-  'pyq-data.js',
+  'data/pyq-runtime.js',
   'notes-content-index.js',
-  'notes-summaries.js',
-  'data/mid2-practice.js',
-  'data/sem-practice.js',
-  'data/mid1-practice.js',
   'manifest.webmanifest',
-  'assets/icons/icon-192.png',
-  'assets/icons/icon-512.png',
-  'assets/icons/icon-maskable-192.png',
-  'assets/icons/icon-maskable-512.png'
+  'assets/icons/icon.svg'
 ];
 
 const CORE_SHELL_URLS = new Set([
   './',
   'index.html',
   'style.css',
+  'party-celebration.css',
   'css/theme-dark.css',
+  'css/study-library.css',
   'app.js',
-  'scope-map.js'
+  'party-celebration.js',
+  'scope-map.js',
+  'data/pyq-runtime.js',
+  'notes-content-index.js'
 ]);
 
 const NETWORK_FIRST_DESTINATIONS = new Set(['document', 'script', 'style']);
@@ -77,7 +77,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.map((key) => (key !== CACHE_NAME ? caches.delete(key) : undefined))
+        keys.map((key) => (key.startsWith('mgit-hub-') && key !== CACHE_NAME ? caches.delete(key) : undefined))
       ))
       .then(() => self.clients.claim())
   );

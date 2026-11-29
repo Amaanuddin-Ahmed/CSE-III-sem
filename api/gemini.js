@@ -146,14 +146,17 @@ export default async function handler(req, res) {
     { name: 'gemini-3.6-flash', timeoutMs: 18000 }
   ];
   let lastStatus = 502;
+  const deadline = Date.now() + (maxDuration - 2) * 1000;
 
   for (const { name: model, timeoutMs } of models) {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) break;
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+    const timeoutId = setTimeout(() => controller.abort(), Math.min(remaining, timeoutMs));
 
     try {
       const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
         {
           method: 'POST',
           headers: {
@@ -172,7 +175,6 @@ export default async function handler(req, res) {
           signal: controller.signal
         }
       );
-      clearTimeout(timeoutId);
 
       if (response.ok) {
         const data = await response.json();
@@ -195,9 +197,10 @@ export default async function handler(req, res) {
       // If 404, 429, or 503 (model busy/unavailable), cascade to next model
       continue;
     } catch (err) {
-      clearTimeout(timeoutId);
       console.error(`Gemini model ${model} failed:`, err?.name || err?.message || 'Unknown error');
       continue;
+    } finally {
+      clearTimeout(timeoutId);
     }
   }
 

@@ -711,3 +711,4 @@ if (typeof module !== 'undefined' && module.exports) {
 
 fs.writeFileSync(path.join(__dirname, '..', 'pyq-data.js'), fileContent, 'utf8');
 console.log('SUCCESS: Written comprehensive pyq-data.js with ' + combinedQuestions.length + ' questions!');
+require('./split-runtime-data')();
