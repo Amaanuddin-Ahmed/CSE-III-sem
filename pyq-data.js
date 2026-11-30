@@ -167,7 +167,7 @@ const SUBJECTS_DATA = {
     "notesUrl": "https://drive.google.com/drive/folders/1Ac3gEX38khTx85EGXGqoXxUPjwkJKcOx",
     "pyqsUrl": "https://drive.google.com/drive/folders/1hP_hR8JKoRgJDOuDXcZne5PAzME5QDji",
     "paperCount": 0,
-    "notesCount": 1,
+    "notesCount": 2,
     "chapters": {
       "1": "Fundamentals of Innovation & Entrepreneurship",
       "2": "Problem & Customer Identification",
@@ -582,6 +582,18 @@ const NOTES_DATA = [
     "driveFileId": "1pO5fXmb2X983Bb_eOtThPVe37iIb2594",
     "folderUrl": "https://drive.google.com/drive/folders/1Ac3gEX38khTx85EGXGqoXxUPjwkJKcOx",
     "description": "Unit 5 question bank covering startup requirements, mentors & founding team, startup pitch, legal/financial documents, NISP 2019, IPR (patents, copyright, trademarks, GI), and licensing/technology transfer."
+  },
+  {
+    "id": "NOTE-IE-02",
+    "subjectId": "IE",
+    "chapter": 1,
+    "chapters": [1, 2, 3, 4, 5],
+    "title": "I&E Complete Class Notes (Units 1–5)",
+    "fileName": "I & E - Class Notes-1.pdf",
+    "fileSize": "560 KB",
+    "driveFileId": "1CV8S_uaPVH6tsTGHTjjHcEli9y_GSOch",
+    "folderUrl": "https://drive.google.com/drive/folders/1Ac3gEX38khTx85EGXGqoXxUPjwkJKcOx",
+    "description": "Complete 166-page MGIT MR-25 class notes textbook covering Units 1 to 5: Innovation & Entrepreneurship fundamentals, Problem & Customer Identification, Opportunity Assessment & Prototyping, Business & Financial Models, and Startups & IPR."
   },
   {
     "id": "NOTE-SE-01",

@@ -2229,6 +2229,64 @@ const NOTE_SUMMARIES = {
     "NISP 2019 was launched by MoE's Innovation Cell & AICTE to enable campus startups across HEIs"
   ]
  },
+ "NOTE-IE-02": {
+  "noteId": "NOTE-IE-02",
+  "subjectId": "IE",
+  "chapter": 1,
+  "title": "I&E Complete Class Notes (Units 1–5)",
+  "pageCount": 166,
+  "quality": "good",
+  "limited": false,
+  "limitedReason": "",
+  "overview": "Complete 166-page MR-25 Innovation and Entrepreneurship class notes textbook covering all five units: Unit I (pp. 1–39), Unit II (pp. 40–66), Unit III (pp. 67–85), Unit IV (pp. 86–119), and Unit V (pp. 120–166), including worked numerical problems, unit summaries, and Indian startup examples.",
+  "topics": [
+   {
+    "title": "Units 1 & 2: Innovation Fundamentals & Problem Discovery (pp. 1–66)",
+    "summary": "Core theory, comparison tables, ideation techniques, and worked numericals across Unit I and Unit II.",
+    "points": [
+     "Unit I (pp. 1–39): Innovation definition & features, Innovation vs Invention, classifications (Product, Process, Business Model, Service, Organizational; Incremental vs Radical/Disruptive), Manufacturing vs Service convergence, Innovation culture, Bessant & Tidd 4-stage model (Search–Select–Implement–Capture), Entrepreneurship types, Attributes & Intrapreneurial mindset, Economic role, Women entrepreneurship, Campus startups + BEP & financial numericals.",
+     "Unit II (pp. 40–66): Market gap identification & 'Fix My Itch' approach, Industry-level analysis, Customer segmentation & 12–18 Customer Rule, Validating & iterating Customer-Problem fit (Reflect–Inquire–Learn, Pivot vs Persevere), Competition & trend mapping, Porter's Five Forces, Brainstorming, Brainwriting (6-3-5), Round Robin, SCAMPER, Design Thinking (5 stages), and Problem-Solution Mapping."
+    ],
+    "formulas": [
+     "Break-Even Point (Units) = Fixed Costs ÷ (Selling Price − Variable Cost per Unit)",
+     "Profit at Q units = Q × (Selling Price − Variable Cost) − Fixed Costs"
+    ],
+    "example": "Worked Unit I BEP example (p. 37): VC = ₹400, SP = ₹700 yields unit contribution ₹300 for break-even units & profit at 1,000 units; Unit I SELCO India illustrates opportunity-based sustainable energy entrepreneurship."
+   },
+   {
+    "title": "Units 3 & 4: Opportunity Assessment, Prototyping & Financial Models (pp. 67–119)",
+    "summary": "Market sizing, prototyping vs MVP, Lean Canvas, Business Plan, Unit Economics, Economies of Scale, and GTM execution.",
+    "points": [
+     "Unit III (pp. 67–85): Global competitor mapping & PESTEL trend tracking, Market sizing framework (TAM, SAM, SOM), Dimensions of opportunity scope & scale, Low-fi vs High-fi prototyping, Minimum Viable Product (MVP) & Prototype-vs-MVP comparison, Testing & validation methods, and NISP 2019 prototyping provisions.",
+     "Unit IV (pp. 86–119): Business Model Value Creation/Delivery/Capture & archetypes, 9-Block Lean Canvas Model, Business Plan, Fixed/Variable/Semi-Variable Costs, Unit Economics (CAC, LTV, LTV:CAC Ratio, Payback Period, Contribution Margin, Iron Law), Worked Economies of Scale numericals (pp. 114–117), and Go-To-Market (GTM) Acquisition Funnel (Awareness → Interest → Consideration → Conversion → Retention)."
+    ],
+    "formulas": [
+     "SAM = TAM × Serviceable Segment % | SOM = SAM × Target Market Share %",
+     "Total Cost = Fixed Cost + (Variable Cost × Q) | Average Cost = Total Cost ÷ Q",
+     "The Iron Law of Unit Economics: If unit economics are negative, scaling multiplies losses."
+    ],
+    "example": "Economies of Scale numerical (p. 117): Fixed cost ₹20,00,000 and VC ₹500/unit gives Average Cost ₹1,500 at 2,000 units, falling to ₹900 at 5,000 units and ₹700 at 10,000 units."
+   },
+   {
+    "title": "Unit 5: Startups, DPIIT Registration, NISP 2019 & IPR (pp. 120–166)",
+    "summary": "Complete startup execution roadmap, legal compliance, Indian & global patent law, IPR comparison, and technology transfer.",
+    "points": [
+     "Startup Building (pp. 120–144): Core startup requirements, DPIIT eligibility & 6-step registration process, Building complementary founding teams & engaging mentors, Investor Pitch Deck & readiness, Government schemes (FFS 2.0 ₹10,000 cr, RDI Scheme ₹1 lakh cr), Startup Lifecycle stages, Legal documentation, and NISP 2019 features.",
+     "IPR & Technology Transfer (pp. 144–166): Patents Act & Patentability criteria (Novelty, Inventive Step, Industrial Application), Sections 3 & 4 non-patentable exclusions, Industrial Designs, 7-step Patent Grant Procedure with timelines & flowchart, India & WIPO International IP treaties, Scope & limitations of Patent Rights, Copyright vs Trademark vs GI comparison, and IP Licensing vs Technology Transfer (including ICAR IPTMU model)."
+    ],
+    "formulas": [
+     "Patentability Criteria: Novelty + Inventive Step (Non-Obviousness) + Industrial Application",
+     "3-Pillar Pitch Readiness + DPIIT 6-Step Recognition + 7-Step Indian Patent Grant Procedure"
+    ],
+    "example": "Compare IPR protections (p. 159): Copyright gives automatic expression protection, Trademark protects commercial brand identity, and GI protects collective regional origin products."
+   }
+  ],
+  "mustKnow": [
+   "Covers every unit (Unit I: pp. 1–39, Unit II: pp. 40–66, Unit III: pp. 67–85, Unit IV: pp. 86–119, Unit V: pp. 120–166)",
+   "Includes summary points at the end of every unit plus worked BEP, Unit Economics, and Economies of Scale numericals",
+   "Hosted directly in your I&E -> Notes Google Drive folder (I & E - Class Notes-1.pdf)"
+  ]
+ },
  "NOTE-SE-01": {
   "noteId": "NOTE-SE-01",
   "subjectId": "SE",
