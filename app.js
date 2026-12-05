@@ -67,6 +67,7 @@
     repeatedOnly: false,
     pyqSearchQuery: '',
     expandedChapters: { 1: false, 2: false, 3: false, 4: false, 5: false },
+    activeSemester: null, // null on Home, or 1, 2, 3, 4
     activeExam: (function() {
       try {
         const saved = localStorage.getItem('mgit_active_exam');
@@ -91,18 +92,28 @@
     speechRecognition: null
   };
 
-  const DRIVE_ROOT_URL = "https://drive.google.com/drive/folders/1v_S2vjhz1mAkgfUk1WHkxIcyEMS_RlNr?usp=sharing";
+  const DRIVE_ROOT_URL = (typeof window !== 'undefined' && window.DRIVE_HUB_ROOT_URL)
+    ? window.DRIVE_HUB_ROOT_URL
+    : "https://drive.google.com/drive/folders/1ACP5xm7NUdgXR7Go0sUV_5lULXVKGzrF?usp=sharing";
+  const SEM3_DRIVE_URL = "https://drive.google.com/drive/folders/1v_S2vjhz1mAkgfUk1WHkxIcyEMS_RlNr";
 
   // -------------------------------------------------------------
   // DOM Elements
   // -------------------------------------------------------------
   const el = {
     brandHomeLink: document.getElementById('brandHomeLink'),
+    brandSubText: document.getElementById('brandSubText'),
     topDriveBtn: document.getElementById('topDriveBtn'),
     topDriveBtnText: document.getElementById('topDriveBtnText'),
     appBreadcrumb: document.getElementById('appBreadcrumb'),
 
+    semesterEntranceSection: document.getElementById('semesterEntranceSection'),
+    primarySemesterGrid: document.getElementById('primarySemesterGrid'),
+    upcomingSemesterGrid: document.getElementById('upcomingSemesterGrid'),
+
     subjectsSection: document.getElementById('subjectsSection'),
+    subjectsSectionTitle: document.getElementById('subjectsSectionTitle'),
+    subjectsSectionSubtitle: document.getElementById('subjectsSectionSubtitle'),
     subjectsGrid: document.getElementById('subjectsGrid'),
     mobileHeaderHistory: document.getElementById('mobileHeaderHistory'),
     attributionDivision: document.getElementById('attributionDivision'),
@@ -243,6 +254,8 @@
     geminiModeIndicator: document.getElementById('geminiModeIndicator'),
     geminiLivePill: document.getElementById('geminiLivePill'),
     geminiModelLabel: document.getElementById('geminiModelLabel'),
+    geminiUserPillText: document.getElementById('geminiUserPillText'),
+    geminiPromptGrid: document.getElementById('geminiPromptGrid'),
 
     // Toast
     toastContainer: document.getElementById('toastContainer')
@@ -256,13 +269,123 @@
   let lastContributionMessage = '';
 
   // -------------------------------------------------------------
+  // Semester Registry & Subject Helpers
+  // -------------------------------------------------------------
+  function getSemesterInfo(semesterId) {
+    if (typeof window.getSemesterEntry === 'function') {
+      return window.getSemesterEntry(semesterId);
+    }
+    return null;
+  }
+
+  function isSem3Subject(sub) {
+    if (!sub) return false;
+    if (Number(sub.semesterId) === 3) return true;
+    if (!sub.semesterId && typeof SUBJECTS_DATA !== 'undefined' && SUBJECTS_DATA[sub.id]) return true;
+    return false;
+  }
+
+  function getSubjectById(subjectId, semesterId) {
+    if (!subjectId) return null;
+    if (semesterId != null && typeof window.findSemesterSubject === 'function') {
+      const found = window.findSemesterSubject(semesterId, subjectId);
+      if (found) return found;
+    }
+    if (state.activeSemester != null && typeof window.findSemesterSubject === 'function') {
+      const foundActive = window.findSemesterSubject(state.activeSemester, subjectId);
+      if (foundActive) return foundActive;
+    }
+    if (typeof SUBJECTS_DATA !== 'undefined' && SUBJECTS_DATA[subjectId]) {
+      return Object.assign({ semesterId: 3, hasExamSelector: true }, SUBJECTS_DATA[subjectId]);
+    }
+    if (Array.isArray(window.SEMESTERS_CATALOG)) {
+      for (const sem of window.SEMESTERS_CATALOG) {
+        if (typeof window.findSemesterSubject === 'function') {
+          const match = window.findSemesterSubject(sem.id, subjectId);
+          if (match) return match;
+        }
+      }
+    }
+    return null;
+  }
+
+  function clearSubjectTransientState() {
+    state.currentSubject = null;
+    state.currentMode = null;
+    state.questionDataLoading = false;
+    state.questionDataSubject = null;
+    state.filteredQuestions = [];
+    state.currentQuestion = null;
+    state.notesChapterFilter = 'all';
+    state.selectedYears = null;
+    state.selectedSemesters = null;
+    state.selectedPart = 'all';
+    state.repeatedOnly = false;
+    state.pyqSearchQuery = '';
+    state.expandedChapters = { 1: false, 2: false, 3: false, 4: false, 5: false };
+    if (el.pyqsDivisionBox) el.pyqsDivisionBox.setAttribute('aria-busy', 'false');
+    if (el.toggleAllChaptersBtn) el.toggleAllChaptersBtn.style.display = '';
+  }
+
+  function updateBrandSubtitle() {
+    const sem = state.activeSemester ? getSemesterInfo(state.activeSemester) : null;
+    if (el.brandSubText) {
+      el.brandSubText.textContent = sem
+        ? `CSE Semester ${sem.roman} • MR-25`
+        : 'CSE • MR-25';
+    }
+    if (el.geminiUserPillText) {
+      el.geminiUserPillText.textContent = sem
+        ? `MGIT CSE Sem ${sem.roman}`
+        : 'MGIT CSE Hub';
+    }
+  }
+
+  function renderSemesterEntrance() {
+    if (!el.primarySemesterGrid || !el.upcomingSemesterGrid) return;
+    const catalog = Array.isArray(window.SEMESTERS_CATALOG) ? window.SEMESTERS_CATALOG.slice() : [];
+    catalog.sort((a, b) => (a.homeOrder || 99) - (b.homeOrder || 99));
+
+    el.primarySemesterGrid.innerHTML = '';
+    el.upcomingSemesterGrid.innerHTML = '';
+
+    catalog.forEach(sem => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `exam-card semester-card semester-card-${sem.id}` + (sem.homeGroup === 'upcoming' ? ' semester-card-upcoming' : '');
+      card.setAttribute('data-semester-id', String(sem.id));
+      card.setAttribute('aria-label', `${sem.title}, ${sem.subtitle}`);
+
+      const upcomingPill = sem.homeGroup === 'upcoming'
+        ? '<span class="semester-upcoming-pill">Upcoming</span>'
+        : '';
+
+      card.innerHTML = `
+        <span class="exam-card-icon-wrap semester-icon-wrap semester-icon-${sem.id}"><i class="${sem.icon || 'fa-solid fa-book'}" aria-hidden="true"></i></span>
+        <span class="exam-card-name">${escapeHtml(sem.title)}</span>
+        <span class="exam-card-meta">${escapeHtml(sem.subtitle || '')}</span>
+        ${upcomingPill}
+        <span class="exam-open-arrow" aria-hidden="true">&nearr;</span>
+      `;
+
+      card.addEventListener('click', () => openSemester(sem.id));
+      if (sem.homeGroup === 'upcoming') {
+        el.upcomingSemesterGrid.appendChild(card);
+      } else {
+        el.primarySemesterGrid.appendChild(card);
+      }
+    });
+  }
+
+  // -------------------------------------------------------------
   // Initialization
   // -------------------------------------------------------------
   function init() {
     try { localStorage.removeItem('mgit_user_gemini_key'); } catch (_) {}
+    renderSemesterEntrance();
+    renderGeminiSuggestions();
     initExamSelector();
     updatePracticeButtonsForExam(state.activeExam);
-    renderSubjectsGrid();
     setupEventListeners();
     loadGeminiChats();
     setupImageAndCameraAttachment();
@@ -276,12 +399,56 @@
     if (!el.subjectsGrid) return;
     el.subjectsGrid.innerHTML = '';
 
+    const semId = Number(state.activeSemester || 3);
+    const sem = getSemesterInfo(semId);
+
+    if (semId !== 3) {
+      const subjects = typeof window.getSemesterSubjects === 'function'
+        ? window.getSemesterSubjects(semId)
+        : [];
+      const semLabel = sem ? sem.title : `Semester ${semId}`;
+
+      subjects.forEach((sub, idx) => {
+        const card = document.createElement('button');
+        card.className = `subject-card subject-${String(sub.id).toLowerCase()} subject-card-new-sem`;
+        card.type = 'button';
+        card.setAttribute('aria-label', `${sub.title} (${semLabel})`);
+        card.setAttribute('data-subject', sub.id);
+        card.setAttribute('data-semester', String(semId));
+        card.style.setProperty('--sub-accent', sub.accentColor || '#2563eb');
+        card.style.setProperty('--sub-bg', sub.bgColor || '#eff6ff');
+
+        const nTotal = Number(sub.indexedNotes) || 0;
+        const pTotal = Number(sub.indexedPyqs) || 0;
+
+        card.innerHTML = `
+          <span class="subject-card-header-bar">
+            <span class="subject-exam-tag">${escapeHtml(semLabel)}</span>
+          </span>
+          <span class="subject-icon-box" style="background-color: ${sub.bgColor || '#eff6ff'}; color: ${sub.accentColor || '#2563eb'};">
+            <i class="${sub.icon || 'fa-solid fa-book'}" aria-hidden="true"></i>
+          </span>
+          <span class="subject-info">
+            <span class="subject-short-name subject-course-title">${escapeHtml(sub.title)}</span>
+            <span class="subject-meta-tags">
+              <span class="subject-meta-item"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> ${nTotal} Notes</span>
+              <span class="subject-meta-item"><i class="fa-brands fa-google-drive" aria-hidden="true"></i> ${pTotal} PYQs</span>
+            </span>
+          </span>
+        `;
+
+        card.addEventListener('click', () => selectSubject(sub));
+        el.subjectsGrid.appendChild(card);
+      });
+      return;
+    }
+
     const examKey = state.activeExam || 'sem';
     const examConfig = getExamConfig(examKey);
 
     const subjectKeys = Object.keys(SUBJECTS_DATA);
     subjectKeys.forEach(key => {
-      const sub = SUBJECTS_DATA[key];
+      const sub = Object.assign({ semesterId: 3, hasExamSelector: true }, SUBJECTS_DATA[key]);
       const card = document.createElement('button');
       card.className = `subject-card subject-${sub.id.toLowerCase()}`;
       card.type = 'button';
@@ -291,7 +458,6 @@
       card.style.setProperty('--sub-bg', sub.bgColor);
 
       // Notes count is exam-scoped (Mid-1: Units 1-3, Mid-2: Units 3-5, Sem: Units 1-5)
-      const examKey = state.activeExam || 'sem';
       const nTotal = NOTES_DATA.filter(n => n.subjectId === sub.id && (typeof window.isNoteInScope === 'function' ? window.isNoteInScope(n, examKey) : true)).length;
 
       card.innerHTML = `
@@ -749,9 +915,17 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
 
   function selectSubject(sub, options) {
     const opts = options || {};
+    const semId = Number(sub.semesterId || state.activeSemester || 3);
+    state.activeSemester = semId;
+
     if (!opts.fromHistory && (!state.currentSubject || state.currentSubject.id !== sub.id)) {
       state.homeScrollY = window.scrollY || 0;
-      pushAppState('subject', { exam: state.activeExam, subject: sub.id });
+      pushAppState('subject', {
+        semester: semId,
+        exam: semId === 3 ? state.activeExam : null,
+        subject: sub.id,
+        mode: opts.mode || null
+      });
     }
     state.currentSubject = sub;
     state.currentView = 'subject';
@@ -759,6 +933,7 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
     state.questionDataLoading = false;
     state.questionDataSubject = null;
     state.filteredQuestions = [];
+    state.currentQuestion = null;
     state.notesChapterFilter = 'all';
 
     // Reset PYQ filters when moving to a different subject
@@ -778,35 +953,41 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
     closeFilterPanel();
     updateActiveFilterCount();
 
-    // Update Top Drive Button dynamically to this Subject's folder
-    if (sub.driveUrl) {
-      el.topDriveBtn.href = sub.driveUrl;
-      el.topDriveBtn.title = `Open ${sub.shortName} Google Drive Folder`;
-    } else {
-      el.topDriveBtn.href = DRIVE_ROOT_URL;
-    }
+    updateBrandSubtitle();
     updateTopDriveBtnLabel();
 
     // Update Header in Detail Section (Zero Course Codes!)
-    el.detailSubjectTitle.textContent = `${sub.shortName} — ${sub.title}`;
-
-    // Update counts on the Mode Choice Cards. Notes are scoped per target exam and
-    // are always shown in full; only PYQs are scoped to the active exam.
-    const examKey = state.activeExam || 'sem';
-    const allNotes = NOTES_DATA.filter(n => n.subjectId === sub.id && (typeof window.isNoteInScope === 'function' ? window.isNoteInScope(n, examKey) : true));
-    const questionCounts = sub.questionCountsByExam || {};
-    const scopedQuestionCount = Number.isFinite(Number(questionCounts[examKey]))
-      ? Number(questionCounts[examKey])
-      : (Number(sub.questionCount) || 0);
-    if (el.modeNotesCountText) {
-      el.modeNotesCountText.textContent = `${allNotes.length} Note${allNotes.length === 1 ? '' : 's'}`;
-    }
-    if (el.modePyqsCountText) {
-      el.modePyqsCountText.textContent = `${scopedQuestionCount} PYQ${scopedQuestionCount === 1 ? '' : 's'}`;
+    if (isSem3Subject(sub)) {
+      el.detailSubjectTitle.textContent = `${sub.shortName} — ${sub.title}`;
+    } else {
+      el.detailSubjectTitle.textContent = sub.title;
     }
 
-    // Show Mode Selector first — do not show notes or questions immediately
-    showModeSelector();
+    if (isSem3Subject(sub)) {
+      // Update counts on the Mode Choice Cards. Notes are scoped per target exam and
+      // are always shown in full; only PYQs are scoped to the active exam.
+      const examKey = state.activeExam || 'sem';
+      const allNotes = NOTES_DATA.filter(n => n.subjectId === sub.id && (typeof window.isNoteInScope === 'function' ? window.isNoteInScope(n, examKey) : true));
+      const questionCounts = sub.questionCountsByExam || {};
+      const scopedQuestionCount = Number.isFinite(Number(questionCounts[examKey]))
+        ? Number(questionCounts[examKey])
+        : (Number(sub.questionCount) || 0);
+      if (el.modeNotesCountText) {
+        el.modeNotesCountText.textContent = `${allNotes.length} Note${allNotes.length === 1 ? '' : 's'}`;
+      }
+      if (el.modePyqsCountText) {
+        el.modePyqsCountText.textContent = `${scopedQuestionCount} PYQ${scopedQuestionCount === 1 ? '' : 's'}`;
+      }
+    } else {
+      const nCount = Number(sub.indexedNotes) || 0;
+      const pCount = Number(sub.indexedPyqs) || 0;
+      if (el.modeNotesCountText) {
+        el.modeNotesCountText.textContent = `${nCount} Note${nCount === 1 ? '' : 's'}`;
+      }
+      if (el.modePyqsCountText) {
+        el.modePyqsCountText.textContent = `${pCount} PYQ${pCount === 1 ? '' : 's'}`;
+      }
+    }
 
     // Reset notes chapter dropdown
     if (el.notesChapterSelect) {
@@ -814,48 +995,112 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
     }
 
     // Toggle main sections
+    if (el.semesterEntranceSection) el.semesterEntranceSection.style.display = 'none';
     if (el.examSelectorSection) el.examSelectorSection.style.display = 'none';
+    if (el.examActiveBanner) el.examActiveBanner.style.display = semId === 3 ? 'flex' : 'none';
     el.subjectsSection.style.display = 'none';
     el.subjectDetailSection.style.display = 'block';
     if (el.practiceFunDivision) el.practiceFunDivision.style.display = 'none';
     updateFooterAttribution();
+
+    if (opts.mode === 'notes') {
+      showNotesView({ fromHistory: true });
+    } else if (opts.mode === 'pyqs') {
+      showPyqsView({ fromHistory: true });
+    } else {
+      showModeSelector({ fromHistory: true });
+    }
 
     updateBreadcrumb();
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }
 
   function updateTopDriveBtnLabel() {
-    if (!el.topDriveBtnText) return;
+    if (!el.topDriveBtn) return;
     const isMobile = window.innerWidth <= 640;
+
     if (state.currentSubject) {
+      const sub = state.currentSubject;
+      const sem = getSemesterInfo(state.activeSemester || sub.semesterId || 3);
+      const shortLabel = sub.shortName || sub.title || 'Subject';
+      const useShort = shortLabel.length <= (isMobile ? 12 : 20);
+      let targetUrl = sub.driveUrl || (sem && sem.folderUrl) || DRIVE_ROOT_URL;
+      let titleText = `Open ${sub.title} Google Drive Folder`;
+      let btnLabel = isMobile
+        ? (useShort ? `${shortLabel} Drive` : 'Subject Drive')
+        : (useShort ? `View ${shortLabel} Drive Folder` : 'View Subject Drive Folder');
+
       if (state.currentMode === 'notes') {
-        el.topDriveBtnText.textContent = isMobile ? `${state.currentSubject.shortName} Notes` : `View ${state.currentSubject.shortName} Notes Folder`;
+        targetUrl = sub.notesActionUrl || sub.notesUrl || sub.driveUrl || DRIVE_ROOT_URL;
+        titleText = `Open ${sub.title} Notes in Google Drive`;
+        btnLabel = isMobile
+          ? (useShort ? `${shortLabel} Notes` : 'Notes Drive')
+          : (useShort ? `View ${shortLabel} Notes Folder` : 'View Notes Folder');
       } else if (state.currentMode === 'pyqs') {
-        el.topDriveBtnText.textContent = isMobile ? `${state.currentSubject.shortName} PYQs` : `View ${state.currentSubject.shortName} PYQs Folder`;
-      } else {
-        el.topDriveBtnText.textContent = isMobile ? `${state.currentSubject.shortName} Drive` : `View ${state.currentSubject.shortName} Drive Folder`;
+        targetUrl = sub.pyqsActionUrl || sub.pyqsUrl || sub.driveUrl || DRIVE_ROOT_URL;
+        titleText = `Open ${sub.title} PYQs in Google Drive`;
+        btnLabel = isMobile
+          ? (useShort ? `${shortLabel} PYQs` : 'PYQs Drive')
+          : (useShort ? `View ${shortLabel} PYQs Folder` : 'View PYQs Folder');
       }
-    } else {
+
+      el.topDriveBtn.href = targetUrl;
+      el.topDriveBtn.title = titleText;
+      if (el.topDriveBtnText) el.topDriveBtnText.textContent = btnLabel;
+      return;
+    }
+
+    if (state.activeSemester) {
+      const sem = getSemesterInfo(state.activeSemester);
+      const semUrl = (sem && sem.folderUrl) || DRIVE_ROOT_URL;
+      const semTitle = (sem && sem.title) || `Semester ${state.activeSemester}`;
+      const semShort = (sem && sem.shortTitle) || `Sem ${state.activeSemester}`;
+      el.topDriveBtn.href = semUrl;
+      el.topDriveBtn.title = `Open ${semTitle} Google Drive Folder`;
+      if (el.topDriveBtnText) {
+        el.topDriveBtnText.textContent = isMobile ? `${semShort} Drive` : `View ${semTitle} Folder`;
+      }
+      return;
+    }
+
+    el.topDriveBtn.href = DRIVE_ROOT_URL;
+    el.topDriveBtn.title = 'Open WEBSITE Google Drive Folder';
+    if (el.topDriveBtnText) {
       el.topDriveBtnText.textContent = 'View entire folder';
     }
   }
 
-  function showModeSelector() {
+  function showModeSelector(options) {
+    const opts = options || {};
+    const changed = state.currentMode !== null;
     state.currentMode = null;
+    state.questionDataLoading = false;
+    state.questionDataSubject = null;
     if (el.modeSelectorWrapper) el.modeSelectorWrapper.style.display = 'block';
     if (el.modeSwitcherBar) el.modeSwitcherBar.style.display = 'none';
     if (el.notesDivisionBox) el.notesDivisionBox.style.display = 'none';
     if (el.pyqsDivisionBox) el.pyqsDivisionBox.style.display = 'none';
 
-    if (state.currentSubject && state.currentSubject.driveUrl) {
-      el.topDriveBtn.href = state.currentSubject.driveUrl;
+    if (!opts.fromHistory && changed && state.currentSubject) {
+      const semId = Number(state.activeSemester || state.currentSubject.semesterId || 3);
+      pushAppState('subject', {
+        semester: semId,
+        exam: semId === 3 ? state.activeExam : null,
+        subject: state.currentSubject.id,
+        mode: null
+      });
     }
+
     updateTopDriveBtnLabel();
     updateBreadcrumb();
   }
 
-  function showNotesView() {
+  function showNotesView(options) {
+    const opts = options || {};
+    const changed = state.currentMode !== 'notes';
     state.currentMode = 'notes';
+    state.questionDataLoading = false;
+    state.questionDataSubject = null;
     if (el.modeSelectorWrapper) el.modeSelectorWrapper.style.display = 'none';
     if (el.modeSwitcherBar) el.modeSwitcherBar.style.display = 'flex';
     if (el.tabSwitchToNotes) el.tabSwitchToNotes.classList.add('active');
@@ -863,10 +1108,17 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
     if (el.notesDivisionBox) el.notesDivisionBox.style.display = 'block';
     if (el.pyqsDivisionBox) el.pyqsDivisionBox.style.display = 'none';
 
+    if (!opts.fromHistory && changed && state.currentSubject) {
+      const semId = Number(state.activeSemester || state.currentSubject.semesterId || 3);
+      pushAppState('subject', {
+        semester: semId,
+        exam: semId === 3 ? state.activeExam : null,
+        subject: state.currentSubject.id,
+        mode: 'notes'
+      });
+    }
+
     if (state.currentSubject) {
-      if (state.currentSubject.notesUrl) {
-        el.topDriveBtn.href = state.currentSubject.notesUrl;
-      }
       updateTopDriveBtnLabel();
       renderNotesDivision();
     }
@@ -874,7 +1126,9 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }
 
-  function showPyqsView() {
+  function showPyqsView(options) {
+    const opts = options || {};
+    const changed = state.currentMode !== 'pyqs';
     state.currentMode = 'pyqs';
     state.expandedChapters = { 1: false, 2: false, 3: false, 4: false, 5: false };
     if (el.modeSelectorWrapper) el.modeSelectorWrapper.style.display = 'none';
@@ -884,54 +1138,72 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
     if (el.notesDivisionBox) el.notesDivisionBox.style.display = 'none';
     if (el.pyqsDivisionBox) el.pyqsDivisionBox.style.display = 'block';
 
+    if (!opts.fromHistory && changed && state.currentSubject) {
+      const semId = Number(state.activeSemester || state.currentSubject.semesterId || 3);
+      pushAppState('subject', {
+        semester: semId,
+        exam: semId === 3 ? state.activeExam : null,
+        subject: state.currentSubject.id,
+        mode: 'pyqs'
+      });
+    }
+
     if (state.currentSubject) {
-      if (state.currentSubject.pyqsUrl) {
-        el.topDriveBtn.href = state.currentSubject.pyqsUrl;
-      }
+      const sub = state.currentSubject;
+      const subjectId = sub.id;
       updateTopDriveBtnLabel();
 
-      const subjectId = state.currentSubject.id;
-      const questionList = el.chapterAccordionsContainer;
-      state.questionDataSubject = subjectId;
-      state.questionDataLoading = true;
-      if (el.pyqsDivisionBox) el.pyqsDivisionBox.setAttribute('aria-busy', 'true');
-      if (questionList) {
-        questionList.innerHTML = `
-          <div class="notes-reader-loading" role="status" aria-live="polite">
-            <i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i>
-            <span>Loading question bank…</span>
-          </div>`;
+      if (!isSem3Subject(sub)) {
+        state.questionDataSubject = null;
+        state.questionDataLoading = false;
+        state.filteredQuestions = [];
+        if (el.pyqsDivisionBox) el.pyqsDivisionBox.setAttribute('aria-busy', 'false');
+        if (el.toggleAllChaptersBtn) el.toggleAllChaptersBtn.style.display = 'none';
+        renderEmptySemesterPyqs(sub);
+      } else {
+        if (el.toggleAllChaptersBtn) el.toggleAllChaptersBtn.style.display = '';
+        const questionList = el.chapterAccordionsContainer;
+        state.questionDataSubject = subjectId;
+        state.questionDataLoading = true;
+        if (el.pyqsDivisionBox) el.pyqsDivisionBox.setAttribute('aria-busy', 'true');
+        if (questionList) {
+          questionList.innerHTML = `
+            <div class="notes-reader-loading" role="status" aria-live="polite">
+              <i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i>
+              <span>Loading question bank…</span>
+            </div>`;
+        }
+
+        const loadQuestions = typeof window.ensureSubjectQuestionData === 'function'
+          ? window.ensureSubjectQuestionData(subjectId)
+          : Promise.resolve();
+
+        loadQuestions.then(() => {
+          if (state.activeSemester !== 3 || state.questionDataSubject !== subjectId) return;
+          state.questionDataLoading = false;
+          if (state.currentSubject?.id !== subjectId || state.currentMode !== 'pyqs') return;
+          if (el.pyqsDivisionBox) el.pyqsDivisionBox.setAttribute('aria-busy', 'false');
+          renderPyqsDivision();
+        }).catch(() => {
+          if (state.activeSemester !== 3 || state.questionDataSubject !== subjectId) return;
+          state.questionDataLoading = false;
+          if (state.currentSubject?.id !== subjectId || state.currentMode !== 'pyqs') return;
+          if (el.pyqsDivisionBox) el.pyqsDivisionBox.setAttribute('aria-busy', 'false');
+          if (!questionList) return;
+          const driveUrl = state.currentSubject.pyqsActionUrl || state.currentSubject.pyqsUrl || state.currentSubject.driveUrl || DRIVE_ROOT_URL;
+          questionList.innerHTML = `
+            <div class="empty-state-box" role="alert" style="padding: 22px; margin: 8px 0;">
+              <div class="empty-state-title">Could not load this question bank</div>
+              <div class="empty-state-sub">Check your connection and try again. The original papers are still available in Google Drive.</div>
+              <div class="empty-notes-actions">
+                <button type="button" class="btn-action-primary" id="retryQuestionBankBtn">Try again</button>
+                <a class="btn-secondary-flat" href="${escapeHtml(driveUrl)}" target="_blank" rel="noopener noreferrer">Open Drive folder</a>
+              </div>
+            </div>`;
+          const retryButton = document.getElementById('retryQuestionBankBtn');
+          if (retryButton) retryButton.addEventListener('click', () => showPyqsView({ fromHistory: true }));
+        });
       }
-
-      const loadQuestions = typeof window.ensureSubjectQuestionData === 'function'
-        ? window.ensureSubjectQuestionData(subjectId)
-        : Promise.resolve();
-
-      loadQuestions.then(() => {
-        if (state.questionDataSubject !== subjectId) return;
-        state.questionDataLoading = false;
-        if (state.currentSubject?.id !== subjectId || state.currentMode !== 'pyqs') return;
-        if (el.pyqsDivisionBox) el.pyqsDivisionBox.setAttribute('aria-busy', 'false');
-        renderPyqsDivision();
-      }).catch(() => {
-        if (state.questionDataSubject !== subjectId) return;
-        state.questionDataLoading = false;
-        if (state.currentSubject?.id !== subjectId || state.currentMode !== 'pyqs') return;
-        if (el.pyqsDivisionBox) el.pyqsDivisionBox.setAttribute('aria-busy', 'false');
-        if (!questionList) return;
-        const driveUrl = state.currentSubject.pyqsUrl || state.currentSubject.driveUrl || DRIVE_ROOT_URL;
-        questionList.innerHTML = `
-          <div class="empty-state-box" role="alert" style="padding: 22px; margin: 8px 0;">
-            <div class="empty-state-title">Could not load this question bank</div>
-            <div class="empty-state-sub">Check your connection and try again. The original papers are still available in Google Drive.</div>
-            <div class="empty-notes-actions">
-              <button type="button" class="btn-action-primary" id="retryQuestionBankBtn">Try again</button>
-              <a class="btn-secondary-flat" href="${escapeHtml(driveUrl)}" target="_blank" rel="noopener noreferrer">Open Drive folder</a>
-            </div>
-          </div>`;
-        const retryButton = document.getElementById('retryQuestionBankBtn');
-        if (retryButton) retryButton.addEventListener('click', showPyqsView);
-      });
     }
     updateBreadcrumb();
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
@@ -1000,24 +1272,47 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
   function updateBreadcrumb() {
     if (!el.appBreadcrumb) return;
     const items = [];
-    items.push({ label: 'Home', action: () => showExamSelector() });
+    const isNarrowViewport = window.innerWidth <= 480;
 
-    if (state.currentView === 'home') {
-      items.push({ label: 'Choose category' });
+    if (state.currentView === 'home' || !state.activeSemester) {
+      items.push({ label: 'Home', action: () => showSemesterEntrance() });
+      items.push({ label: 'Choose semester' });
     } else {
-      const cfg = getExamConfig(state.activeExam);
-      const isNarrowViewport = window.innerWidth <= 480;
-      const examCrumbLabel = (isNarrowViewport && cfg.id === 'sem' && state.currentSubject) ? 'Sem End' : cfg.name;
-      items.push({ label: examCrumbLabel, action: () => showExamSelector(), crumbClass: 'crumb-exam' });
+      const semId = Number(state.activeSemester);
+      const sem = getSemesterInfo(semId);
+      const semLabel = (sem && sem.title) || `Semester ${semId}`;
+
+      items.push({ label: 'Home', action: () => showSemesterEntrance() });
+
+      if (semId === 3) {
+        if (state.currentView === 'sem3-exam') {
+          items.push({ label: semLabel });
+        } else {
+          items.push({ label: semLabel, action: () => showExamSelector() });
+          const cfg = getExamConfig(state.activeExam);
+          const examCrumbLabel = (isNarrowViewport && cfg.id === 'sem' && state.currentSubject) ? 'Sem End' : cfg.name;
+          if (state.currentSubject) {
+            items.push({ label: examCrumbLabel, action: () => returnToSubjectsList(), crumbClass: 'crumb-exam' });
+          } else {
+            items.push({ label: examCrumbLabel, crumbClass: 'crumb-exam' });
+          }
+        }
+      } else {
+        if (state.currentSubject) {
+          items.push({ label: semLabel, action: () => returnToSubjectsList() });
+        } else {
+          items.push({ label: semLabel });
+        }
+      }
+
       if (state.currentSubject) {
+        const subLabel = state.currentSubject.shortName || state.currentSubject.title;
         items.push({
-          label: state.currentSubject.shortName,
+          label: subLabel,
           action: state.currentMode ? () => showModeSelector() : null
         });
         if (state.currentMode === 'notes') items.push({ label: 'Notes' });
         if (state.currentMode === 'pyqs') items.push({ label: 'PYQs' });
-      } else {
-        items.push({ label: 'Subjects' });
       }
     }
 
@@ -1132,6 +1427,10 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
     }
 
     // Show subjects section
+    if (el.semesterEntranceSection) el.semesterEntranceSection.style.display = 'none';
+    if (el.subjectDetailSection) el.subjectDetailSection.style.display = 'none';
+    if (el.subjectsSectionTitle) el.subjectsSectionTitle.textContent = 'Subjects';
+    if (el.subjectsSectionSubtitle) el.subjectsSectionSubtitle.textContent = 'Find notes and past questions by subject.';
     if (el.subjectsSection) {
       el.subjectsSection.style.display = 'block';
     }
@@ -1142,6 +1441,8 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
     }
 
     // Re-render subjects grid to reflect new exam unit scope tags and counts
+    updateBrandSubtitle();
+    updateTopDriveBtnLabel();
     renderSubjectsGrid();
     updateBreadcrumb();
 
@@ -1163,14 +1464,15 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
   function setExam(examId, navigateToSubjects, options) {
     if (!['mid1', 'mid2', 'sem'].includes(examId)) examId = 'sem';
     const opts = options || {};
-    const changed = state.activeExam !== examId || state.currentView !== 'exam';
+    const changed = state.activeSemester !== 3 || state.activeExam !== examId || state.currentView !== 'exam';
 
+    state.activeSemester = 3;
     state.activeExam = examId;
     state.currentView = 'exam';
     try { localStorage.setItem('mgit_active_exam', examId); } catch (e) {}
 
     if (!opts.fromHistory && navigateToSubjects && changed) {
-      pushAppState('exam', { exam: examId });
+      pushAppState('exam', { semester: 3, exam: examId });
     }
 
     applyExamSelection(examId, navigateToSubjects, opts);
@@ -1178,68 +1480,182 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
     syncHistoryUi();
   }
 
-  function showExamSelector(options) {
+  function showSemesterEntrance(options) {
     const opts = options || {};
-    state.currentSubject = null;
-    state.currentMode = null;
+    clearSubjectTransientState();
+    state.activeSemester = null;
 
     if (!opts.fromHistory && state.currentView !== 'home') {
-      pushAppState('home');
+      pushAppState('home', { semester: null });
     }
     state.currentView = 'home';
 
+    if (el.semesterEntranceSection) {
+      el.semesterEntranceSection.style.display = 'block';
+    }
+    if (el.examSelectorSection) el.examSelectorSection.style.display = 'none';
+    if (el.examActiveBanner) el.examActiveBanner.style.display = 'none';
+    if (el.practiceFunDivision) el.practiceFunDivision.style.display = 'none';
+    if (el.subjectsSection) el.subjectsSection.style.display = 'none';
+    if (el.subjectDetailSection) el.subjectDetailSection.style.display = 'none';
+    if (el.welcomeSection) el.welcomeSection.style.display = 'none';
+
+    updateBrandSubtitle();
+    updateTopDriveBtnLabel();
+    updateFooterAttribution();
+    updateBreadcrumb();
+    syncHistoryUi();
+    if (!opts.noScroll) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
+  }
+
+  function openSemester(semesterId, options) {
+    const opts = options || {};
+    const semId = Number(semesterId);
+    const sem = getSemesterInfo(semId);
+    if (!sem) {
+      showSemesterEntrance(opts);
+      return;
+    }
+
+    clearSubjectTransientState();
+    state.activeSemester = sem.id;
+
+    if (sem.hasExamSelector) {
+      showExamSelector(opts);
+      return;
+    }
+
+    if (!opts.fromHistory && (state.currentView !== 'semester' || Number(state.activeSemester) !== sem.id)) {
+      pushAppState('semester', { semester: sem.id });
+    }
+    state.currentView = 'semester';
+
+    if (el.semesterEntranceSection) el.semesterEntranceSection.style.display = 'none';
+    if (el.examSelectorSection) el.examSelectorSection.style.display = 'none';
+    if (el.examActiveBanner) el.examActiveBanner.style.display = 'none';
+    if (el.practiceFunDivision) el.practiceFunDivision.style.display = 'none';
+    if (el.subjectDetailSection) el.subjectDetailSection.style.display = 'none';
+    if (el.subjectsSectionTitle) el.subjectsSectionTitle.textContent = `${sem.title} Subjects`;
+    if (el.subjectsSectionSubtitle) el.subjectsSectionSubtitle.textContent = 'Explore subject notes and previous year papers in Google Drive.';
+    if (el.subjectsSection) el.subjectsSection.style.display = 'block';
+
+    updateBrandSubtitle();
+    updateTopDriveBtnLabel();
+    renderSubjectsGrid();
+    updateFooterAttribution();
+    updateBreadcrumb();
+    syncHistoryUi();
+    if (!opts.noScroll) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
+  }
+
+  function showExamSelector(options) {
+    const opts = options || {};
+    clearSubjectTransientState();
+    state.activeSemester = 3;
+
+    if (!opts.fromHistory && state.currentView !== 'sem3-exam') {
+      pushAppState('sem3-exam', { semester: 3 });
+    }
+    state.currentView = 'sem3-exam';
+
+    if (el.semesterEntranceSection) el.semesterEntranceSection.style.display = 'none';
     if (el.examSelectorSection) {
       el.examSelectorSection.style.display = 'block';
-      if (!opts.noScroll) el.examSelectorSection.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      if (!opts.noScroll) {
+        window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      }
     }
-    if (el.examActiveBanner) {
-      el.examActiveBanner.style.display = 'none';
+    if (el.continueExamChipWrap && el.continueChipText) {
+      const cfg = getExamConfig(state.activeExam);
+      el.continueChipText.textContent = 'Continue with ' + cfg.name;
+      el.continueExamChipWrap.style.display = 'inline-block';
     }
-    if (el.practiceFunDivision) {
-      el.practiceFunDivision.style.display = 'none';
-    }
-    if (el.subjectsSection) {
-      el.subjectsSection.style.display = 'none';
-    }
-    if (el.subjectDetailSection) {
-      el.subjectDetailSection.style.display = 'none';
-    }
-    if (el.welcomeSection) {
-      el.welcomeSection.style.display = 'none';
-    }
-    // Reset top drive button to root folder
-    if (el.topDriveBtn) {
-      el.topDriveBtn.href = DRIVE_ROOT_URL;
-      el.topDriveBtn.title = 'Open entire SEM 3 Google Drive folder';
-      updateTopDriveBtnLabel();
-    }
+    if (el.examActiveBanner) el.examActiveBanner.style.display = 'none';
+    if (el.practiceFunDivision) el.practiceFunDivision.style.display = 'none';
+    if (el.subjectsSection) el.subjectsSection.style.display = 'none';
+    if (el.subjectDetailSection) el.subjectDetailSection.style.display = 'none';
+    if (el.welcomeSection) el.welcomeSection.style.display = 'none';
+
+    updateBrandSubtitle();
+    updateTopDriveBtnLabel();
     updateFooterAttribution();
     updateBreadcrumb();
     syncHistoryUi();
   }
 
-  function initExamSelector() {
-    // Start on the clean three-card home screen. A refresh intentionally
-    // returns here; "Continue with …" restores the last active exam.
-    replaceAppState('home');
-    showExamSelector({ fromHistory: true, noScroll: true });
+  function restoreFromHistoryState(navState) {
+    if (!navState || navState.app !== 'mgit-pyq-hub' || !navState.view || navState.view === 'home') {
+      showSemesterEntrance({ fromHistory: true, noScroll: true });
+      return;
+    }
 
-    // Event listeners on exam cards
-    document.querySelectorAll('.exam-card').forEach(card => {
+    // Older supported study states lacking a semester are interpreted as Semester 3.
+    const semId = Number(navState.semester || 3);
+    const sem = getSemesterInfo(semId);
+    if (!sem) {
+      showSemesterEntrance({ fromHistory: true, noScroll: true });
+      return;
+    }
+
+    if (navState.view === 'sem3-exam') {
+      showExamSelector({ fromHistory: true, noScroll: true });
+    } else if (navState.view === 'semester') {
+      openSemester(semId, { fromHistory: true, noScroll: true });
+    } else if (navState.view === 'exam') {
+      setExam(navState.exam || state.activeExam, true, { fromHistory: true });
+      returnToSubjectsList({ fromHistory: true });
+    } else if (navState.view === 'subject') {
+      const sub = getSubjectById(navState.subject, semId);
+      if (!sub) {
+        if (semId === 3) {
+          setExam(navState.exam || state.activeExam, true, { fromHistory: true });
+        } else {
+          openSemester(semId, { fromHistory: true, noScroll: true });
+        }
+        return;
+      }
+      if (semId === 3) {
+        setExam(navState.exam || state.activeExam, true, { fromHistory: true });
+      } else {
+        state.activeSemester = semId;
+      }
+      selectSubject(sub, { fromHistory: true, mode: navState.mode || null });
+    } else {
+      showSemesterEntrance({ fromHistory: true, noScroll: true });
+    }
+  }
+
+  function initExamSelector() {
+    const initialHistory = typeof history !== 'undefined' ? history.state : null;
+    if (initialHistory && initialHistory.app === 'mgit-pyq-hub' && initialHistory.view) {
+      state.appHistoryIndex = Number(initialHistory.appIndex) || 0;
+      state.maxAppHistoryIndex = Math.max(state.maxAppHistoryIndex || 0, state.appHistoryIndex);
+      restoreFromHistoryState(initialHistory);
+    } else {
+      replaceAppState('home', { semester: null });
+      showSemesterEntrance({ fromHistory: true, noScroll: true });
+    }
+
+    // Event listeners on Semester 3 exam cards
+    document.querySelectorAll('#examCardsGrid .exam-card').forEach(card => {
       const examId = card.getAttribute('data-exam-id');
       card.addEventListener('click', () => {
         setExam(examId, true);
       });
     });
 
-    // Continue Chip button
+    // Continue Chip button (inside Semester 3 exam selector)
     if (el.continueExamChip) {
       el.continueExamChip.addEventListener('click', () => {
         setExam(state.activeExam, true);
       });
     }
 
-    // Change Exam button in the active-exam banner (header badge removed)
+    // Change Exam button in the active-exam banner
     if (el.bannerChangeExamBtn) {
       el.bannerChangeExamBtn.addEventListener('click', () => showExamSelector());
     }
@@ -1248,41 +1664,51 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
     window.addEventListener('popstate', (event) => {
       const navState = event.state;
       state.appHistoryIndex = (navState && Number(navState.appIndex)) || 0;
-
-      if (!navState || navState.view === 'home') {
-        showExamSelector({ fromHistory: true, noScroll: true });
-      } else if (navState.view === 'exam') {
-        setExam(navState.exam, true, { fromHistory: true });
-        returnToSubjectsList({ fromHistory: true });
-      } else if (navState.view === 'subject' && navState.subject && typeof SUBJECTS_DATA !== 'undefined' && SUBJECTS_DATA[navState.subject]) {
-        setExam(navState.exam, true, { fromHistory: true });
-        selectSubject(SUBJECTS_DATA[navState.subject], { fromHistory: true });
-      }
+      restoreFromHistoryState(navState);
       syncHistoryUi();
     });
   }
 
   function returnToSubjectsList(options) {
     const opts = options || {};
-    if (!opts.fromHistory && state.currentSubject) {
-      pushAppState('exam', { exam: state.activeExam });
-    }
-    state.currentSubject = null;
-    state.currentView = 'exam';
-    state.currentMode = null;
-    state.expandedChapters = { 1: false, 2: false, 3: false, 4: false, 5: false };
+    const semId = Number(state.activeSemester || (state.currentSubject && state.currentSubject.semesterId) || 3);
+    const sem = getSemesterInfo(semId);
 
-    // Reset Top Drive Button to Entire Folder
-    el.topDriveBtn.href = DRIVE_ROOT_URL;
-    el.topDriveBtn.title = 'Open Entire SEM 3 Google Drive Folder';
+    if (!opts.fromHistory && state.currentSubject) {
+      if (semId === 3) {
+        pushAppState('exam', { semester: 3, exam: state.activeExam });
+      } else {
+        pushAppState('semester', { semester: semId });
+      }
+    }
+
+    clearSubjectTransientState();
+    state.activeSemester = semId;
+    state.currentView = semId === 3 ? 'exam' : 'semester';
+
+    updateBrandSubtitle();
     updateTopDriveBtnLabel();
 
+    if (el.semesterEntranceSection) el.semesterEntranceSection.style.display = 'none';
+    if (el.examSelectorSection) el.examSelectorSection.style.display = 'none';
     el.subjectDetailSection.style.display = 'none';
-    el.subjectsSection.style.display = 'block';
-    if (el.practiceFunDivision) el.practiceFunDivision.style.display = 'block';
-    if (el.examActiveBanner) el.examActiveBanner.style.display = 'flex';
-    updateFooterAttribution();
 
+    if (semId === 3) {
+      if (el.subjectsSectionTitle) el.subjectsSectionTitle.textContent = 'Subjects';
+      if (el.subjectsSectionSubtitle) el.subjectsSectionSubtitle.textContent = 'Find notes and past questions by subject.';
+      if (el.practiceFunDivision) el.practiceFunDivision.style.display = 'block';
+      if (el.examActiveBanner) el.examActiveBanner.style.display = 'flex';
+    } else {
+      const semTitle = (sem && sem.title) || `Semester ${semId}`;
+      if (el.subjectsSectionTitle) el.subjectsSectionTitle.textContent = `${semTitle} Subjects`;
+      if (el.subjectsSectionSubtitle) el.subjectsSectionSubtitle.textContent = 'Explore subject notes and previous year papers in Google Drive.';
+      if (el.practiceFunDivision) el.practiceFunDivision.style.display = 'none';
+      if (el.examActiveBanner) el.examActiveBanner.style.display = 'none';
+    }
+
+    renderSubjectsGrid();
+    el.subjectsSection.style.display = 'block';
+    updateFooterAttribution();
     updateBreadcrumb();
     requestAnimationFrame(() => {
       window.scrollTo({ top: state.homeScrollY || 0, left: 0, behavior: 'auto' });
@@ -1473,6 +1899,28 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
     // Track unit open/collapsed state
     if (!state.expandedNotesUnits) {
       state.expandedNotesUnits = {};
+    }
+
+    if (!isSem3Subject(sub)) {
+      const notesDriveUrl = sub.notesActionUrl || sub.notesUrl || sub.driveUrl || DRIVE_ROOT_URL;
+      const driveBtnText = (sub.shortName && sub.shortName.length <= 16)
+        ? `Open ${sub.shortName} notes in Drive`
+        : 'Open notes in Drive';
+      el.notesListContainer.innerHTML = `
+        <div class="empty-notes-card">
+          <i class="fa-regular fa-folder-open empty-icon" aria-hidden="true"></i>
+          <h5>No indexed notes yet for ${escapeHtml(sub.title)}</h5>
+          <p>Browse uploaded lecture notes and study materials directly in the Google Drive folder.</p>
+          <div class="empty-notes-actions">
+            <a href="${escapeHtml(notesDriveUrl)}" target="_blank" rel="noopener noreferrer" class="empty-act-btn empty-act-primary empty-act-drive">
+              <i class="fa-brands fa-google-drive" aria-hidden="true"></i>
+              <span>${escapeHtml(driveBtnText)}</span>
+              <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            </a>
+          </div>
+        </div>
+      `;
+      return;
     }
 
     // Filter notes by exam scope:
@@ -2520,6 +2968,33 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
     return 'Long Answer Questions (' + sorted.map(marksSummary).join(' / ') + ')';
   }
 
+  function renderEmptySemesterPyqs(sub) {
+    if (!el.chapterAccordionsContainer || !sub) return;
+    const pyqsDriveUrl = sub.pyqsActionUrl || sub.pyqsUrl || sub.driveUrl || DRIVE_ROOT_URL;
+    if (el.viewSubjectDrivePapersBtn) {
+      el.viewSubjectDrivePapersBtn.href = pyqsDriveUrl;
+      el.viewSubjectDrivePapersBtn.title = `Open ${sub.title} question papers in Google Drive`;
+    }
+    const driveBtnText = (sub.shortName && sub.shortName.length <= 16)
+      ? `Open ${sub.shortName} papers in Drive`
+      : 'Open papers in Drive';
+
+    el.chapterAccordionsContainer.innerHTML = `
+      <div class="empty-notes-card empty-pyqs-card">
+        <i class="fa-regular fa-file-lines empty-icon" aria-hidden="true"></i>
+        <h5>No indexed PYQs yet for ${escapeHtml(sub.title)}</h5>
+        <p>In-site question search and solutions aren&rsquo;t indexed for this subject yet. You can open the verified Google Drive folder directly.</p>
+        <div class="empty-notes-actions">
+          <a href="${escapeHtml(pyqsDriveUrl)}" target="_blank" rel="noopener noreferrer" class="empty-act-btn empty-act-primary empty-act-drive">
+            <i class="fa-brands fa-google-drive" aria-hidden="true"></i>
+            <span>${escapeHtml(driveBtnText)}</span>
+            <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+    `;
+  }
+
   function renderPyqsDivision() {
     if (!el.chapterAccordionsContainer || !state.currentSubject) return;
     if (state.questionDataLoading || state.currentMode !== 'pyqs') return;
@@ -3011,17 +3486,52 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
   // -------------------------------------------------------------
   function promptContribute(type) {
     pendingContribContext.resourceType = type || 'Notes';
+    pendingContribContext.semesterId = Number(state.activeSemester || (state.currentSubject && state.currentSubject.semesterId) || 3);
     pendingContribContext.subjectId = state.currentSubject ? state.currentSubject.id : 'DM';
 
     // Show Warning Pop-up first
     el.contribWarningModal.style.display = 'flex';
   }
 
+  function populateContributionSubjects(semesterId, selectedSubjectId) {
+    if (!el.uploadSubjectSelect) return;
+    const catalog = Array.isArray(window.SEMESTERS_CATALOG) ? window.SEMESTERS_CATALOG.slice() : [];
+    if (!catalog.length) return;
+
+    catalog.sort((a, b) => (a.id || 0) - (b.id || 0));
+    el.uploadSubjectSelect.innerHTML = '';
+
+    catalog.forEach(sem => {
+      const group = document.createElement('optgroup');
+      group.label = sem.title;
+      const list = typeof window.getSemesterSubjects === 'function' ? window.getSemesterSubjects(sem.id) : [];
+      list.forEach(sub => {
+        const opt = document.createElement('option');
+        opt.value = sub.id;
+        opt.textContent = (sem.id === 3 && sub.shortName && sub.shortName !== sub.title)
+          ? `${sub.shortName} — ${sub.title}`
+          : sub.title;
+        opt.dataset.semesterId = String(sem.id);
+        group.appendChild(opt);
+      });
+      el.uploadSubjectSelect.appendChild(group);
+    });
+
+    if (selectedSubjectId) {
+      el.uploadSubjectSelect.value = selectedSubjectId;
+    }
+    if (!el.uploadSubjectSelect.value && el.uploadSubjectSelect.options.length > 0) {
+      el.uploadSubjectSelect.selectedIndex = 0;
+    }
+  }
+
   function proceedToUploadForm() {
     el.contribWarningModal.style.display = 'none';
 
-    // Populate default selects
-    if (el.uploadSubjectSelect) el.uploadSubjectSelect.value = pendingContribContext.subjectId || 'DM';
+    const semId = Number(pendingContribContext.semesterId || state.activeSemester || 3);
+    const defaultSub = pendingContribContext.subjectId || (semId === 3 ? 'DM' : '');
+    populateContributionSubjects(semId, defaultSub);
+
     if (el.uploadResourceType) el.uploadResourceType.value = pendingContribContext.resourceType === 'PYQ' ? 'PYQ' : 'Notes';
     if (el.uploadChapterSelect) el.uploadChapterSelect.value = '1';
 
@@ -3045,16 +3555,27 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
     e.preventDefault();
 
     const subCode = el.uploadSubjectSelect ? el.uploadSubjectSelect.value : '';
+    const selectedOpt = el.uploadSubjectSelect && el.uploadSubjectSelect.selectedOptions
+      ? el.uploadSubjectSelect.selectedOptions[0]
+      : null;
+    const semId = selectedOpt && selectedOpt.dataset.semesterId
+      ? Number(selectedOpt.dataset.semesterId)
+      : Number(state.activeSemester || 3);
+    const semInfo = getSemesterInfo(semId);
     const resType = el.uploadResourceType ? el.uploadResourceType.value : 'Notes';
     const chapterVal = el.uploadChapterSelect ? el.uploadChapterSelect.value : '1';
 
-    const subMeta = SUBJECTS_DATA[subCode];
-    const subLabel = subMeta ? `${subMeta.shortName} - ${subMeta.title}` : subCode;
+    const subMeta = getSubjectById(subCode, semId);
+    const subLabel = subMeta
+      ? ((subMeta.shortName && subMeta.shortName !== subMeta.title) ? `${subMeta.shortName} - ${subMeta.title}` : subMeta.title)
+      : subCode;
+    const semLabel = (semInfo && semInfo.title) || `Semester ${semId}`;
     const unitLabel = chapterVal === 'All' ? 'All Units' : `Unit ${chapterVal}`;
 
     const message = [
       'Hi Amaan, I want to contribute study material to MGIT PYQ Hub.',
       '',
+      `Semester: ${semLabel}`,
       `Subject: ${subLabel}`,
       `Category: ${resType}`,
       `Chapter: ${unitLabel}`
@@ -3184,6 +3705,78 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
     });
   }
 
+  const GEMINI_SUGGESTIONS_BY_SEMESTER = {
+    home: [
+      { subjectId: 's1-pps', iconClass: 'oopj', icon: 'fa-solid fa-code', title: 'PPS C Pointers & Recursion', sub: 'Pointers, arrays, dynamic memory & recursion', query: 'Explain Pointers and Recursion in C (PPS) with clear memory diagrams and code examples' },
+      { subjectId: 's1-matrices', iconClass: 'dm', icon: 'fa-solid fa-square-root-variable', title: 'Matrices & Eigenvalues', sub: 'Rank, Cayley-Hamilton & diagonalization', query: 'How to find Eigenvalues, Eigenvectors, and apply Cayley-Hamilton Theorem in Matrices and Calculus' },
+      { subjectId: 's2-data-structures', iconClass: 'coa', icon: 'fa-solid fa-diagram-project', title: 'Data Structures Trees & Graphs', sub: 'AVL rotations, BST & BFS/DFS traversals', query: 'Explain AVL Tree rotations (LL, RR, LR, RL) and BFS vs DFS graph traversals in Data Structures' },
+      { subjectId: 'DBMS', iconClass: 'dbms', icon: 'fa-solid fa-database', title: 'DBMS Normalization', sub: '1NF to BCNF closures & anomalies', query: 'DBMS Schema Normalization: Explain 1NF, 2NF, 3NF, BCNF with table decomposition examples' },
+      { subjectId: 's4-os', iconClass: 'se', icon: 'fa-solid fa-gears', title: 'OS Deadlocks & Scheduling', sub: 'Banker’s algorithm, CPU scheduling & paging', query: 'Explain Deadlock avoidance using Banker’s Algorithm and CPU scheduling algorithms in Operating Systems' },
+      { subjectId: 's4-algorithms', iconClass: 'coa', icon: 'fa-solid fa-sitemap', title: 'ADA Dynamic Programming', sub: '0/1 Knapsack, LCS & Dijkstra’s algorithm', query: 'Explain Dynamic Programming approach for 0/1 Knapsack and Longest Common Subsequence in Algorithm Design and Analysis' }
+    ],
+    1: [
+      { subjectId: 's1-pps', iconClass: 'oopj', icon: 'fa-solid fa-code', title: 'PPS Pointers & Functions', sub: 'Call by reference, recursion & arrays in C', query: 'Explain Pointers, Call by Reference, and Recursion in C (Programming for Problem Solving) with examples' },
+      { subjectId: 's1-matrices', iconClass: 'dm', icon: 'fa-solid fa-square-root-variable', title: 'Matrices & Calculus', sub: 'Eigenvalues, Rank & Mean Value Theorems', query: 'How to solve Rank of a Matrix, Eigenvalues, and Cayley-Hamilton Theorem problems step-by-step' },
+      { subjectId: 's1-chemistry', iconClass: 'se', icon: 'fa-solid fa-flask', title: 'Engineering Chemistry', sub: 'Electrochemistry, polymers & water hardness', query: 'Explain Electrochemical cells, Nernst equation, and EDTA method for water hardness in Engineering Chemistry' },
+      { subjectId: 's1-electrical', iconClass: 'dbms', icon: 'fa-solid fa-bolt', title: 'Basic Electrical Engineering', sub: 'Thevenin’s theorem, AC circuits & transformers', query: 'Explain Thevenin’s and Superposition Theorems and single-phase transformer working in Basic Electrical Engineering' },
+      { subjectId: 's1-electronics', iconClass: 'coa', icon: 'fa-solid fa-microchip', title: 'Electronic Devices & Circuits', sub: 'PN junction diode, BJT & FET characteristics', query: 'Explain PN Junction Diode V-I characteristics, Half/Full-wave rectifiers, and BJT CE configuration in EDC' }
+    ],
+    2: [
+      { subjectId: 's2-data-structures', iconClass: 'coa', icon: 'fa-solid fa-diagram-project', title: 'Data Structures', sub: 'Stacks, queues, BST rotations & sorting', query: 'Explain Linked Lists, Binary Search Trees, and Quick Sort vs Merge Sort time complexities in Data Structures' },
+      { subjectId: 's2-ode-vc', iconClass: 'dm', icon: 'fa-solid fa-infinity', title: 'ODE & Vector Calculus', sub: 'Exact ODEs, Stokes’ & Gauss’ divergence', query: 'Explain Exact Differential Equations, Green’s Theorem, Stokes’ Theorem, and Gauss Divergence Theorem with steps' },
+      { subjectId: 's2-physics', iconClass: 'se', icon: 'fa-solid fa-atom', title: 'Advanced Engineering Physics', sub: 'Quantum mechanics, lasers & semiconductors', query: 'Explain Schrödinger wave equation, Ruby/He-Ne Lasers, and Hall Effect in Advanced Engineering Physics' },
+      { subjectId: 's2-graphics', iconClass: 'dbms', icon: 'fa-solid fa-ruler-combined', title: 'EG-CAD Projections', sub: 'Orthographic, isometric & conic sections', query: 'Explain First Angle vs Third Angle Orthographic Projection and Isometric Projections in Engineering Graphics' },
+      { subjectId: 's2-english', iconClass: 'oopj', icon: 'fa-solid fa-book-open-reader', title: 'English for Skill Enhancement', sub: 'Technical writing, précis & formal reports', query: 'How to structure a formal Technical Report, Précis writing, and official business letters for Engineering English' }
+    ],
+    3: [
+      { subjectId: 'COA', iconClass: 'coa', icon: 'fa-solid fa-microchip', title: 'COA Addressing Modes', sub: 'Direct, Indirect, Indexed & diagrams', query: 'Explain Addressing Modes in Computer Organization (COA) with clear memory diagrams' },
+      { subjectId: 'DBMS', iconClass: 'dbms', icon: 'fa-solid fa-database', title: 'DBMS Normalization', sub: '1NF to BCNF closures & anomalies', query: 'DBMS Schema Normalization: Explain 1NF, 2NF, 3NF, BCNF with table decomposition examples' },
+      { subjectId: 'DM', iconClass: 'dm', icon: 'fa-solid fa-calculator', title: 'DM Recurrence Relations', sub: 'Roots, characteristic equations & steps', query: 'How to solve Homogeneous Recurrence Relations using Characteristic Equations in Discrete Mathematics (DM)' },
+      { subjectId: 'OOPJ', iconClass: 'oopj', icon: 'fa-solid fa-code', title: 'Java OOP Differences', sub: 'Overloading vs Overriding rules', query: 'Difference between Method Overloading and Method Overriding in Java OOP with code examples' },
+      { subjectId: 'COA', iconClass: 'coa', icon: 'fa-solid fa-sitemap', title: 'Booth’s Algorithm', sub: 'Signed binary multiplication tables', query: "Booth's Signed Binary Multiplication Algorithm flowchart and step-by-step example in COA" },
+      { subjectId: 'SE', iconClass: 'se', icon: 'fa-solid fa-diagram-project', title: 'SE SDLC Models', sub: 'Waterfall vs Agile trade-offs', query: 'Software Engineering SDLC Models: Waterfall vs Agile comparison and phase deliverables' }
+    ],
+    4: [
+      { subjectId: 's4-os', iconClass: 'coa', icon: 'fa-solid fa-gears', title: 'Operating Systems', sub: 'Process synchronization, paging & deadlocks', query: 'Explain Process Synchronization (Semaphores), Banker’s Algorithm, and Page Replacement algorithms in Operating Systems' },
+      { subjectId: 's4-algorithms', iconClass: 'dbms', icon: 'fa-solid fa-sitemap', title: 'Algorithm Design & Analysis', sub: 'Divide & conquer, DP & NP-completeness', query: 'Compare Greedy vs Dynamic Programming and explain Dijkstra’s and Kruskal’s algorithms in ADA' },
+      { subjectId: 's4-networks', iconClass: 'se', icon: 'fa-solid fa-network-wired', title: 'Computer Networks', sub: 'TCP/IP layers, subnetting & routing', query: 'Explain OSI vs TCP/IP model, Sliding Window protocols, and Distance Vector vs Link State routing in Computer Networks' },
+      { subjectId: 's4-statistics', iconClass: 'dm', icon: 'fa-solid fa-chart-column', title: 'COSM Probability & Testing', sub: 'Distributions, ANOVA & hypothesis testing', query: 'Explain Binomial, Poisson, Normal distributions and t-test / chi-square hypothesis testing in COSM' },
+      { subjectId: 's4-ml', iconClass: 'oopj', icon: 'fa-solid fa-robot', title: 'Machine Learning', sub: 'Regression, SVM, decision trees & bias-variance', query: 'Explain Gradient Descent, Decision Trees (ID3/Gini), SVM, and Bias-Variance tradeoff in Machine Learning' }
+    ]
+  };
+
+  function renderGeminiSuggestions() {
+    if (!el.geminiPromptGrid) return;
+    const semKey = state.activeSemester ? Number(state.activeSemester) : 'home';
+    const baseList = (GEMINI_SUGGESTIONS_BY_SEMESTER[semKey] || GEMINI_SUGGESTIONS_BY_SEMESTER.home).slice();
+
+    // Prioritize suggestion matching the currently open subject if applicable.
+    if (state.currentSubject && state.currentSubject.id) {
+      const activeId = state.currentSubject.id;
+      baseList.sort((a, b) => (a.subjectId === activeId ? -1 : b.subjectId === activeId ? 1 : 0));
+    }
+
+    el.geminiPromptGrid.innerHTML = '';
+    baseList.forEach(item => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'gemini-prompt-card';
+      btn.setAttribute('data-query', item.query);
+      btn.innerHTML = `
+        <div class="card-icon ${escapeHtml(item.iconClass)}"><i class="${escapeHtml(item.icon)}" aria-hidden="true"></i></div>
+        <div class="card-text">
+          <strong>${escapeHtml(item.title)}</strong>
+          <span>${escapeHtml(item.sub)}</span>
+        </div>
+      `;
+      btn.addEventListener('click', () => {
+        if (el.geminiQueryInput) el.geminiQueryInput.value = item.query;
+        handleGeminiQuery(item.query);
+      });
+      el.geminiPromptGrid.appendChild(btn);
+    });
+  }
+
   function renderActiveChat() {
     const chat = state.geminiChats.find(c => c.id === state.activeChatId);
     if (!chat) return;
@@ -3193,6 +3786,7 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
     }
 
     if (!chat.messages || chat.messages.length === 0) {
+      renderGeminiSuggestions();
       if (el.geminiWelcomeScreen) el.geminiWelcomeScreen.style.display = 'flex';
       if (el.geminiChatOutput) {
         el.geminiChatOutput.style.display = 'none';
@@ -3365,6 +3959,7 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
   function openGeminiModal() {
     if (!el.geminiModal) return;
     state.preAiScrollY = window.scrollY || 0;
+    renderGeminiSuggestions();
     el.geminiModal.style.display = 'flex';
     document.body.classList.add('ai-modal-open');
     document.documentElement.classList.add('ai-modal-open');
@@ -3489,6 +4084,7 @@ Do not provide meta-advice, revision hints, or disclaimers—write the actual wo
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           query: q,
+          semester: state.activeSemester || (state.currentSubject ? state.currentSubject.semesterId : null),
           subject: state.currentSubject ? state.currentSubject.title : '',
           history: chat.messages.map(m => ({ role: m.role, text: m.text })),
           image: attachedImg && attachedImg.base64Data
@@ -4018,25 +4614,19 @@ function formatGeminiResponse(rawText) {
     });
     syncHistoryUi();
 
-    // Brand Link returns home
+    // Brand Link returns home (four-semester entrance)
     if (el.brandHomeLink) {
-      el.brandHomeLink.addEventListener('click', showExamSelector);
+      el.brandHomeLink.addEventListener('click', () => showSemesterEntrance());
     }
 
-    // Back to subjects (browser-style back when possible)
+    // Back to subjects list for the active semester
     if (el.backToSubjectsBtn) {
-      el.backToSubjectsBtn.addEventListener('click', () => {
-        if ((state.appHistoryIndex || 0) > 0) {
-          window.history.back();
-        } else {
-          returnToSubjectsList({ fromHistory: true });
-        }
-      });
+      el.backToSubjectsBtn.addEventListener('click', () => returnToSubjectsList());
     }
 
     // Two-Step Mode Choice Cards
     if (el.chooseNotesCard) {
-      el.chooseNotesCard.addEventListener('click', showNotesView);
+      el.chooseNotesCard.addEventListener('click', () => showNotesView());
       el.chooseNotesCard.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
@@ -4112,7 +4702,7 @@ function formatGeminiResponse(rawText) {
     });
 
     if (el.choosePyqsCard) {
-      el.choosePyqsCard.addEventListener('click', showPyqsView);
+      el.choosePyqsCard.addEventListener('click', () => showPyqsView());
       el.choosePyqsCard.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
@@ -4123,13 +4713,13 @@ function formatGeminiResponse(rawText) {
 
     // Mode Switcher Bar Tabs
     if (el.tabSwitchToNotes) {
-      el.tabSwitchToNotes.addEventListener('click', showNotesView);
+      el.tabSwitchToNotes.addEventListener('click', () => showNotesView());
     }
     if (el.tabSwitchToPyqs) {
-      el.tabSwitchToPyqs.addEventListener('click', showPyqsView);
+      el.tabSwitchToPyqs.addEventListener('click', () => showPyqsView());
     }
     if (el.switchModeToSelectorBtn) {
-      el.switchModeToSelectorBtn.addEventListener('click', showModeSelector);
+      el.switchModeToSelectorBtn.addEventListener('click', () => showModeSelector());
     }
 
     // Notes Chapter Dropdown
@@ -4338,16 +4928,7 @@ function formatGeminiResponse(rawText) {
       });
     }
 
-    // Gemini Prompt Cards (Landing screen quick queries)
-    document.querySelectorAll('.gemini-prompt-card, .prompt-chip').forEach(card => {
-      card.addEventListener('click', () => {
-        const query = card.getAttribute('data-query');
-        if (query) {
-          if (el.geminiQueryInput) el.geminiQueryInput.value = query;
-          handleGeminiQuery(query);
-        }
-      });
-    });
+    // Gemini Prompt Cards are bound dynamically inside renderGeminiSuggestions()
 
     window.addEventListener('resize', updateTopDriveBtnLabel);
 

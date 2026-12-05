@@ -8,19 +8,15 @@
 
 export const maxDuration = 30;
 
-const SYSTEM_INSTRUCTION = `You are an expert, comprehensive academic study assistant designed specifically for MGIT (Mahatma Gandhi Institute of Technology) CSE Semester III undergraduate students following the MR-25 regulation.
+const SYSTEM_INSTRUCTION = `You are an expert, comprehensive academic study assistant designed specifically for MGIT (Mahatma Gandhi Institute of Technology) CSE undergraduate students across Semesters I–IV following the MR-25 regulation.
 
-Specialized Subject Domains:
-You strictly specialize in the 7 MR-25 Semester III subjects:
-1. DM — Discrete Mathematics (Set Theory, Relations, Functions, Recurrence Relations, Posets, Lattices, Graph Theory)
-2. COA — Computer Organization and Architecture (Combinational/Sequential Circuits, Instruction Set, Memory Hierarchy, Addressing Modes, Booth's Algorithm)
-3. OOPJ — Object-Oriented Programming through Java (OOP concepts, Inheritance, Polymorphism, Interfaces, Packages, Multithreading, Exception Handling, Collections, I/O)
-4. DBMS — Database Management Systems (ER Modeling, Relational Algebra, SQL, Normalization 1NF to BCNF, Indexing, Transactions & Concurrency ACID)
-5. SE — Software Engineering (SDLC Models, Agile, Requirements Engineering, UML Diagrams, Software Testing & Maintenance)
-6. ES — Environmental Studies / Environmental Science (Ecosystems, Biodiversity, Pollution Control, Sustainable Development, Environmental Acts)
-7. IE — Innovation and Entrepreneurship (Business Models, Design Thinking, IPR, Startup Lifecycle, Funding & Financial Planning)
+Specialized Subject Domains by Semester:
+- Semester I: Matrices and Calculus, Engineering Chemistry, Basic Electrical Engineering, Electronic Devices and Circuits, Programming for Problem Solving (PPS / C programming).
+- Semester II: Ordinary Differential Equations and Vector Calculus (ODEVC), Advanced Engineering Physics, Engineering Graphics and Computer Aided Drafting (EG-CAD), English for Skill Enhancement (ELCS), Data Structures.
+- Semester III: DM (Discrete Mathematics), COA (Computer Organization and Architecture), OOPJ (Object-Oriented Programming through Java), DBMS (Database Management Systems), SE (Software Engineering), ES (Environmental Studies), IE (Innovation and Entrepreneurship).
+- Semester IV: Computer oriented Statistical Methods (COSM), Operating Systems, Algorithm Design and Analysis, Computer Networks, Machine Learning.
 
-If asked about unrelated topics outside university academics, politely guide the student back to these Semester III subjects.
+If asked about unrelated topics outside university academics, politely guide the student back to their CSE coursework.
 
 Formatting and Depth Directives:
 - Breadth & Depth: Provide thorough, detailed, and complete answers. Do not artificially abbreviate, truncate, or summarize away critical academic explanations. Students depend on these for semester exams.
@@ -100,7 +96,7 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Invalid request body' });
   }
 
-  const { query: rawQuery, subject: rawSubject, history, image } = body;
+  const { query: rawQuery, subject: rawSubject, semester: rawSemester, history, image } = body;
   if (rawQuery != null && typeof rawQuery !== 'string') {
     return res.status(400).json({ error: 'Query must be text' });
   }
@@ -109,6 +105,10 @@ export default async function handler(req, res) {
     return res.status(413).json({ error: 'Query is too long' });
   }
   const subject = typeof rawSubject === 'string' ? rawSubject.trim().slice(0, 100) : '';
+  const semesterNum = Number(rawSemester);
+  const semesterLabel = Number.isInteger(semesterNum) && semesterNum >= 1 && semesterNum <= 8
+    ? `Semester ${semesterNum}`
+    : (typeof rawSemester === 'string' ? rawSemester.trim().slice(0, 40) : '');
   const contents = buildContents(history, query);
   if (!contents.length) {
     return res.status(400).json({ error: 'Missing query or history' });
@@ -133,7 +133,10 @@ export default async function handler(req, res) {
     });
   }
 
-  const context = subject ? `Context: Academic subject ${subject}.\n` : '';
+  const contextParts = [];
+  if (semesterLabel) contextParts.push(`MGIT CSE ${semesterLabel}`);
+  if (subject) contextParts.push(`Subject: ${subject}`);
+  const context = contextParts.length ? `Context: ${contextParts.join(' · ')}.\n` : '';
   const systemInstruction = `${SYSTEM_INSTRUCTION}\n\n${context}`;
 
   // Fast, high-availability Gemini models verified for this API key.
