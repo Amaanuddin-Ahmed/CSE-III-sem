@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>MGIT PYQ Hub — CSE Semester III Notes, PYQs & Practice</title>
-  <meta name="description" content="Scoped notes, previous year questions, flashcards and interactive practice for MGIT CSE Semester III (MR-25).">
-  <meta name="keywords" content="MGIT, PYQ Hub, CSE Semester 3, Previous Year Questions, DM, COA, OOPJ, DBMS, SE, ES, IE">
+  <title>MGIT PYQ Hub — CSE Notes, PYQs &amp; Study Library</title>
+  <meta name="description" content="Scoped notes, previous year questions, flashcards, and Drive folders for MGIT CSE Semesters I–IV (MR-25).">
+  <meta name="keywords" content="MGIT, PYQ Hub, CSE, Semester 1, Semester 2, Semester 3, Semester 4, Previous Year Questions, PPS, DM, COA, OOPJ, DBMS, SE, ES, IE">
   <link rel="canonical" href="https://mgit-pyq-hub.vercel.app/">
 
   <!-- Open Graph / Twitter -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="MGIT PYQ Hub">
-  <meta property="og:title" content="MGIT PYQ Hub — CSE Semester III">
-  <meta property="og:description" content="Scoped notes, PYQs, flashcards and interactive practice for MGIT CSE Semester III (MR-25).">
+  <meta property="og:title" content="MGIT PYQ Hub — CSE Study Library">
+  <meta property="og:description" content="Scoped notes, PYQs, flashcards, and Drive folders for MGIT CSE Semesters I–IV (MR-25).">
   <meta property="og:url" content="https://mgit-pyq-hub.vercel.app/">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="MGIT PYQ Hub — CSE Semester III">
-  <meta name="twitter:description" content="Scoped notes, PYQs, flashcards and interactive practice for MGIT CSE Semester III (MR-25).">
+  <meta name="twitter:title" content="MGIT PYQ Hub — CSE Study Library">
+  <meta name="twitter:description" content="Scoped notes, PYQs, flashcards, and Drive folders for MGIT CSE Semesters I–IV (MR-25).">
   
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg">
@@ -127,7 +127,7 @@
           <span class="brand-seal" aria-hidden="true"><i class="fa-solid fa-graduation-cap"></i></span>
           <span class="brand-info">
             <span class="brand-name">MGIT PYQ Hub</span>
-            <span class="brand-sub">CSE Semester III &bull; MR-25</span>
+            <span class="brand-sub" id="brandSubText">CSE &bull; MR-25</span>
           </span>
         </button>
       </h1>
@@ -140,7 +140,7 @@
         </button>
         <!-- Top dynamic Drive button -->
         <a id="topDriveBtn"
-           href="https://drive.google.com/drive/folders/1v_S2vjhz1mAkgfUk1WHkxIcyEMS_RlNr?usp=sharing"
+           href="https://drive.google.com/drive/folders/1ACP5xm7NUdgXR7Go0sUV_5lULXVKGzrF?usp=sharing"
            target="_blank"
            rel="noopener noreferrer"
            class="top-drive-btn"
@@ -174,7 +174,36 @@
   <main class="main-container" id="studyResources" tabindex="-1">
 
     <!-- Exam Selector Hero Section (Feature 2) -->
-    <section class="exam-selector-section" id="examSelectorSection">
+    <!-- Semester Entrance Home Section -->
+    <section class="exam-selector-section semester-entrance-section" id="semesterEntranceSection">
+      <div class="library-hero">
+        <div class="exam-selector-header">
+          <p class="library-course">Computer Science &amp; Engineering</p>
+          <h2 class="exam-selector-title">MGIT CSE<br>study library</h2>
+          <p class="exam-selector-desc">Choose your semester to browse subjects, lecture notes, past papers, and Google Drive folders for the MR-25 syllabus.</p>
+        </div>
+        <div class="library-art" aria-hidden="true">
+          <div class="library-stack">
+            <span class="library-sheet sheet-back"></span>
+            <span class="library-sheet sheet-middle"></span>
+            <span class="library-sheet sheet-cover"><span class="cover-mark cover-mark-cse">CSE</span></span>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="library-section-heading">Choose your semester</h3>
+      <div class="exam-cards-grid semester-cards-grid" id="primarySemesterGrid">
+        <!-- Dynamically populated primary semester cards (Semester 1, Semester 3) -->
+      </div>
+
+      <h3 class="library-section-heading semester-upcoming-heading" id="upcomingSemesterHeading">Upcoming</h3>
+      <div class="exam-cards-grid semester-cards-grid" id="upcomingSemesterGrid">
+        <!-- Dynamically populated upcoming semester cards (Semester 2, Semester 4) -->
+      </div>
+    </section>
+
+    <!-- Exam Selector Hero Section (Semester 3) -->
+    <section class="exam-selector-section" id="examSelectorSection" style="display: none;">
       <div class="library-hero">
         <div class="exam-selector-header">
           <p class="library-course">Computer Science &amp; Engineering</p>
@@ -232,10 +261,10 @@
     </div>
 
     <!-- Subjects Section (2 Columns Grid) -->
-    <section class="subjects-section" id="subjectsSection">
+    <section class="subjects-section" id="subjectsSection" style="display: none;">
       <div class="section-title-wrap">
-        <h3 class="section-title">Subjects</h3>
-        <p class="section-subtitle">Find notes and past questions by subject.</p>
+        <h3 class="section-title" id="subjectsSectionTitle">Subjects</h3>
+        <p class="section-subtitle" id="subjectsSectionSubtitle">Find notes and past questions by subject.</p>
       </div>
 
       <div class="subjects-grid" id="subjectsGrid">
@@ -823,7 +852,7 @@
         <div class="gemini-sidebar-footer">
           <div class="gemini-user-pill">
             <i class="fa-solid fa-graduation-cap"></i>
-            <span>MGIT CSE Sem III</span>
+            <span id="geminiUserPillText">MGIT CSE Hub</span>
           </div>
         </div>
       </aside>
@@ -883,7 +912,7 @@
               </button>
               
               <div class="gemini-suggestions-scroll-box" id="geminiSuggestionsScrollBox">
-                <div class="gemini-prompt-grid compact-scroll-window">
+                <div class="gemini-prompt-grid compact-scroll-window" id="geminiPromptGrid">
                   <button type="button" class="gemini-prompt-card" data-query="Explain Addressing Modes in Computer Organization (COA) with clear memory diagrams">
                     <div class="card-icon coa"><i class="fa-solid fa-microchip"></i></div>
                     <div class="card-text">
@@ -967,7 +996,7 @@
                 <i class="fa-solid fa-arrow-up"></i>
               </button>
             </form>
-            <p class="gemini-legal-caption">MGIT CSE Semester III Study Assistant &bull; MR-25 Regulation</p>
+            <p class="gemini-legal-caption">MGIT CSE Study Assistant &bull; MR-25 Regulation</p>
           </div>
         </div>
       </section>
@@ -1321,6 +1350,7 @@
 
   <!-- Application Scripts -->
   <script src="data/pyq-runtime.js"></script>
+  <script src="data/semesters-catalog.js"></script>
   <script src="notes-content-index.js"></script>
   <script src="scope-map.js"></script>
   <script src="rich-text.js"></script>

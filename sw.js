@@ -8,7 +8,7 @@
  * - External Drive, Gemini and Tally requests always go straight to the network.
  */
 
-const CACHE_NAME = 'mgit-hub-v2026.11.30-ie-classnotes-1';
+const CACHE_NAME = 'mgit-hub-v2026.12.05-multi-sem-1';
 
 const STATIC_ASSETS = [
   './',
@@ -27,6 +27,7 @@ const STATIC_ASSETS = [
   'practice-runner.js',
   'pwa-install.js',
   'data/pyq-runtime.js',
+  'data/semesters-catalog.js',
   'notes-content-index.js',
   'manifest.webmanifest',
   'assets/icons/icon.svg'
@@ -43,6 +44,7 @@ const CORE_SHELL_URLS = new Set([
   'party-celebration.js',
   'scope-map.js',
   'data/pyq-runtime.js',
+  'data/semesters-catalog.js',
   'notes-content-index.js'
 ]);
 
