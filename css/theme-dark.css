@@ -275,8 +275,8 @@ html[data-theme="dark"] .continue-exam-chip {
 
 /* Active Exam Banner */
 html[data-theme="dark"] .exam-active-banner {
-  background: #111a2e !important;
-  border-color: #243352 !important;
+  background: var(--library-pane) !important;
+  border-color: var(--library-edge) !important;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3) !important;
 }
 
@@ -317,15 +317,15 @@ html[data-theme="dark"] .section-subtitle {
 
 html[data-theme="dark"] .subject-card,
 html[data-theme="dark"] .subj-card {
-  background: #111a2e !important;
-  border-color: #243352 !important;
+  background: var(--library-pane) !important;
+  border-color: var(--library-edge) !important;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25) !important;
 }
 
 html[data-theme="dark"] .subject-card:hover,
 html[data-theme="dark"] .subj-card:hover {
-  background: #162238 !important;
-  border-color: #3b82f6 !important;
+  background: var(--library-hover) !important;
+  border-color: var(--library-accent) !important;
   transform: translateY(-2px);
 }
 
@@ -362,7 +362,8 @@ html[data-theme="dark"] .subject-meta-item:hover {
 }
 
 html[data-theme="dark"] .subject-icon-box {
-  background: #162238 !important;
+  color: color-mix(in srgb, var(--subject-accent) 38%, white);
+  background: color-mix(in srgb, var(--subject-accent) 14%, var(--library-pane)) !important;
   border: 1.5px solid #243352 !important;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3) !important;
 }
@@ -397,13 +398,13 @@ html[data-theme="dark"] .mode-selector-sub {
 }
 
 html[data-theme="dark"] .mode-choice-card {
-  background: #111a2e !important;
-  border-color: #243352 !important;
+  background: var(--library-pane) !important;
+  border-color: var(--library-edge) !important;
 }
 
 html[data-theme="dark"] .mode-choice-card:hover {
-  background: #162238 !important;
-  border-color: #3b82f6 !important;
+  background: var(--library-hover) !important;
+  border-color: var(--library-accent) !important;
 }
 
 html[data-theme="dark"] .mode-card-badge {
@@ -415,6 +416,15 @@ html[data-theme="dark"] .mode-card-badge {
 html[data-theme="dark"] .mode-card-action {
   color: #60a5fa !important;
   border-top-color: #243352 !important;
+}
+
+html[data-theme="dark"] .mode-card-icon.notes-icon {
+  background-color: #203952;
+  color: #a4d4ff;
+}
+html[data-theme="dark"] .mode-card-icon.pyqs-icon {
+  background-color: #193d3d;
+  color: #92dfce;
 }
 
 /* Mode Switcher Bar */
@@ -1370,16 +1380,16 @@ html[data-theme="dark"] #geminiModal .gemini-query-input::placeholder {
 
 /* Floating AI Help Pill */
 html[data-theme="dark"] .floating-gemini-btn {
-  background: #162238 !important;
-  border: 1.5px solid #3b82f6 !important;
-  color: #60a5fa !important;
+  background: #302c43 !important;
+  border: 1.5px solid #75628e !important;
+  color: #e2d2ff !important;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45) !important;
 }
 
 html[data-theme="dark"] .floating-gemini-btn:hover {
-  background: #1e2c47 !important;
-  border-color: #60a5fa !important;
-  color: #93c5fd !important;
+  background: #403650 !important;
+  border-color: #ae92ca !important;
+  color: #f2e8ff !important;
 }
 
 /* 15. KaTeX Equations & Math Delimiters */
@@ -1765,18 +1775,16 @@ html[data-theme="dark"] .attribution-text {
   color: #e6edf7 !important;
 }
 
-html[data-theme="dark"] .footer-rate-box .footer-rate-link,
-html[data-theme="dark"] .footer-rate-link {
-  background: #111a2e !important;
-  border-color: #f59e0b !important;
-  color: #fbbf24 !important;
+html[data-theme="dark"] .footer-rate-box .footer-rate-link {
+  background: var(--library-pane) !important;
+  border-color: var(--library-edge) !important;
+  color: var(--library-accent) !important;
 }
-
-html[data-theme="dark"] .footer-rate-box .footer-rate-link:hover,
-html[data-theme="dark"] .footer-rate-link:hover {
-  background: #162238 !important;
-  border-color: #fbbf24 !important;
+html[data-theme="dark"] .footer-rate-box .footer-rate-link:hover {
+  background: var(--library-hover) !important;
+  border-color: var(--library-accent) !important;
 }
+html[data-theme="dark"] .footer-rate-link .fa-star { color: #f2c472; }
 
 html[data-theme="dark"] .rating-popup-card {
   background: #111a2e !important;
@@ -2867,7 +2875,7 @@ html[data-theme="dark"] .mode-tab-btn.active {
 
 /* 22.4 Bottom Footer & Subtle Contribute Buttons */
 html[data-theme="dark"] .bottom-footer {
-  background: #111a2e !important;
+  background: linear-gradient(112deg, #252536, #1d293c 55%, #19353e) !important;
   border: 1.5px solid #243352 !important;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5) !important;
 }

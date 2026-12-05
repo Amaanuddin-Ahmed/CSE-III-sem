@@ -425,7 +425,7 @@
           <span class="subject-card-header-bar">
             <span class="subject-exam-tag">${escapeHtml(semLabel)}</span>
           </span>
-          <span class="subject-icon-box" style="background-color: ${sub.bgColor || '#eff6ff'}; color: ${sub.accentColor || '#2563eb'};">
+          <span class="subject-icon-box" style="background-color: ${sub.bgColor || '#eff6ff'}; --subject-accent: ${sub.accentColor || '#2563eb'};">
             <i class="${sub.icon || 'fa-solid fa-book'}" aria-hidden="true"></i>
           </span>
           <span class="subject-info">
@@ -464,7 +464,7 @@
         <span class="subject-card-header-bar">
           <span class="subject-exam-tag">${escapeHtml(examConfig.name)}</span>
         </span>
-        <span class="subject-icon-box" style="background-color: ${sub.bgColor}; color: ${sub.accentColor};">
+        <span class="subject-icon-box" style="background-color: ${sub.bgColor}; --subject-accent: ${sub.accentColor};">
           <i class="${sub.icon}"></i>
         </span>
         <span class="subject-info">

@@ -3,9 +3,10 @@
   --library-paper: #eef4f7;
   --library-ink: #172e43;
   --library-muted: #526674;
-  --library-edge: #c9d8df;
-  --library-pane: rgba(255, 255, 255, .84);
-  --library-accent: #006f71;
+  --library-edge: #c9d7e5;
+  --library-pane: #fbfdff;
+  --library-hover: #eef5ff;
+  --library-accent: #265b94;
   --library-line: rgba(30, 72, 93, .11);
 }
 
@@ -14,8 +15,9 @@ html[data-theme="dark"] {
   --library-ink: #edf7fc;
   --library-muted: #b8c9d6;
   --library-edge: #35485a;
-  --library-pane: #142331;
-  --library-accent: #85e5d6;
+  --library-pane: #172737;
+  --library-hover: #203548;
+  --library-accent: #99ceff;
   --library-line: rgba(188, 228, 239, .14);
 }
 
@@ -147,8 +149,8 @@ html[data-theme="dark"] .library-hero {
   font-size: .74rem;
   font-weight: 700;
   letter-spacing: .02em;
-  color: #4f46e5;
-  background: rgba(255, 255, 255, .78);
+  color: #57447d;
+  background: #f1edfc;
   border: 1px solid rgba(99, 102, 241, .28);
 }
 html[data-theme="dark"] .semester-upcoming-pill {
@@ -184,6 +186,10 @@ html[data-theme="dark"] .semester-upcoming-pill {
 .exam-card:hover .exam-card-icon-wrap, .exam-card:focus-visible .exam-card-icon-wrap { transform: none; }
 html[data-theme="dark"] .exam-cards-grid .exam-card { background: var(--library-pane) !important; border-color: var(--library-edge) !important; box-shadow: none !important; }
 html[data-theme="dark"] .exam-card .exam-card-icon-wrap { color: #b1d6db; }
+html[data-theme="dark"] .semester-card .exam-card-icon-wrap {
+  background: color-mix(in srgb, currentColor 12%, var(--library-pane)) !important;
+  border-color: color-mix(in srgb, currentColor 34%, var(--library-pane)) !important;
+}
 html[data-theme="dark"] .exam-card .semester-icon-1 { color: #f472b6; }
 html[data-theme="dark"] .exam-card .semester-icon-3 { color: #5eead4; }
 html[data-theme="dark"] .exam-card .semester-icon-2 { color: #a5b4fc; }
@@ -212,41 +218,45 @@ html[data-theme="dark"] .empty-act-btn.empty-act-primary {
 .practice-fun-title { margin: 0 0 12px; }
 #a2hsModalBody ol { margin: 14px 0 0; padding-inline-start: 1.5rem; }
 #a2hsModalBody li + li { margin-top: 8px; }
-/* Soft tints keep the edges of each glass surface visible on light backgrounds. */
-:root {
-  --petal: #ffe5f1;
-  --sky: #dfecff;
-  --lilac: #ebe2ff;
-  --pastel-edge: #d4c7e7;
-}
+/* Use the pastel spectrum on the two framing panels. Reading surfaces stay quiet. */
 html:not([data-theme="dark"]) body {
-  background: linear-gradient(130deg, #fff3f8 0%, #f0edfc 43%, #eaf3ff 100%);
+  background: linear-gradient(155deg, var(--library-paper), #f7f7fc);
 }
 html:not([data-theme="dark"]) .site-header {
-  background: linear-gradient(115deg, rgba(255,244,250,.96), rgba(244,240,255,.95) 52%, rgba(233,244,255,.96));
+  background: rgba(249, 252, 255, .96);
 }
 html:not([data-theme="dark"]) .library-hero {
-  background: radial-gradient(ellipse at 84% 83%, #d2e1ff, transparent 51%), linear-gradient(115deg, #fff1f7, #f1e7ff 60%, #e2efff);
+  background: linear-gradient(112deg, #fcf2f7, #eeebfc 56%, #dcecff);
 }
-html:not([data-theme="dark"]) .site-header :is(.top-theme-btn, .top-drive-btn, .top-a2hs-btn),
-html:not([data-theme="dark"]) .exam-active-banner button,
-html:not([data-theme="dark"]) .floating-gemini-btn {
-  background: linear-gradient(125deg, #fce6f3, #eee6ff 50%, #deebff);
-  color: #39315c;
-  border-color: var(--pastel-edge);
+html:not([data-theme="dark"]) :is(.site-header .top-theme-btn, .site-header .top-drive-btn, .site-header .top-a2hs-btn, .exam-active-banner button) {
+  background: var(--library-pane);
+  border-color: var(--library-edge);
+  color: var(--library-accent);
+}
+html:not([data-theme="dark"]) :is(.site-header .top-theme-btn, .site-header .top-drive-btn, .site-header .top-a2hs-btn, .exam-active-banner button):hover {
+  background: var(--library-hover);
+  border-color: var(--library-accent);
 }
 html:not([data-theme="dark"]) .exam-active-banner {
-  background: linear-gradient(110deg, #f1e7ff, #fceaf4 55%, #e4efff);
-  border-color: var(--pastel-edge);
+  background: #eff3fb;
 }
+html:not([data-theme="dark"]) .floating-gemini-btn {
+  background: #eee9fa;
+  border-color: #c9bce3;
+  color: #553d78;
+}
+html:not([data-theme="dark"]) .floating-gemini-btn:hover { background: #e4daf6; }
 html:not([data-theme="dark"]) :is(.subjects-grid .subject-card, .exam-cards-grid .exam-card, .mode-choices-grid .mode-choice-card) {
-  --card-wash: var(--sky);
-  background: linear-gradient(116deg, color-mix(in srgb, var(--card-wash) 42%, white), var(--card-wash));
-  border: 1px solid color-mix(in srgb, var(--card-wash) 75%, #9180ae);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 4px 14px -10px #7a639e;
+  background: var(--library-pane);
+  border: 1px solid var(--library-edge);
+  box-shadow: 0 3px 10px -8px #44617c;
 }
-html:not([data-theme="dark"]) :is(.subjects-grid .subject-card:nth-child(3n+2), .exam-cards-grid [data-exam-id="mid1"], .semester-cards-grid .semester-card-1, .semester-cards-grid .semester-card-4, .mode-choices-grid .notes-card) { --card-wash: var(--petal); }
-html:not([data-theme="dark"]) :is(.subjects-grid .subject-card:nth-child(3n), .exam-cards-grid [data-exam-id="mid2"], .semester-cards-grid .semester-card-2) { --card-wash: var(--lilac); }
+@media (hover: hover) {
+  html:not([data-theme="dark"]) :is(.subjects-grid .subject-card, .exam-cards-grid .exam-card, .mode-choices-grid .mode-choice-card):hover {
+    background: var(--library-hover);
+    border-color: var(--library-accent);
+  }
+}
 .subjects-grid .subject-card {
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas: "icon info header";
@@ -254,6 +264,7 @@ html:not([data-theme="dark"]) :is(.subjects-grid .subject-card:nth-child(3n), .e
   gap: clamp(10px, 2vw, 18px);
   padding: clamp(16px, 2.2vw, 24px);
 }
+.subject-card :where(.subject-icon-box) { color: var(--subject-accent); }
 .subject-card .subject-card-header-bar { width: auto; margin: 0; align-self: start; flex-shrink: 0; }
 .subject-card .subject-short-name, .subject-card .subject-full-title { display: block; white-space: normal; overflow-wrap: break-word; word-break: normal; }
 .subject-card-new-sem .subject-course-title { font-size: clamp(1rem, 1.75vw, 1.15rem); line-height: 1.32; margin-bottom: 10px; }
@@ -264,16 +275,16 @@ html:not([data-theme="dark"]) :is(.subjects-grid .subject-card:nth-child(3n), .e
 
 html:not([data-theme="dark"]) .main-container .bottom-footer {
   background: linear-gradient(112deg, #fce0ee, #eee3ff 49%, #dceaff);
-  border: 1px solid var(--pastel-edge);
+  border: 1px solid #d7cde3;
   box-shadow: inset 0 1px rgba(255,255,255,.85), 0 6px 22px -16px #796299;
 }
 .main-container .bottom-footer { margin-top: 28px; border-radius: 20px; }
 .bottom-footer .footer-rate-box { flex-wrap: wrap; justify-content: center; gap: 8px; }
 .bottom-footer #footerInstallBtn[hidden] { display: none; }
-html:not([data-theme="dark"]) .bottom-footer .whatsapp-link { background: linear-gradient(135deg, #16a34a, #15803d); border: 1.5px solid #166534; color: #ffffff; box-shadow: 0 4px 12px rgba(21, 128, 61, 0.22); }
-html:not([data-theme="dark"]) .bottom-footer .whatsapp-link:hover { background: linear-gradient(135deg, #15803d, #166534); }
+html:not([data-theme="dark"]) .bottom-footer .whatsapp-link { background: linear-gradient(135deg, #17763e, #166534); border: 1.5px solid #166534; color: #ffffff; box-shadow: 0 4px 12px rgba(21, 128, 61, 0.22); }
+html:not([data-theme="dark"]) .bottom-footer .whatsapp-link:hover { background: linear-gradient(135deg, #146436, #12532c); }
 html:not([data-theme="dark"]) .bottom-footer .attribution-box { background: linear-gradient(110deg,#fff6fa,#fce0ee); border: 1px solid #e4c0d5; }
-html:not([data-theme="dark"]) .bottom-footer .footer-rate-link { background: linear-gradient(120deg,#f6f1ff,#dfebff) !important; border: 1px solid #c8c5e7 !important; color: #3b355e; }
+html:not([data-theme="dark"]) .bottom-footer .footer-rate-link { background: var(--library-pane) !important; border: 1px solid #c8c5e7 !important; color: var(--library-accent); }
 .bottom-footer .footer-rate-link { min-height: 44px; padding: 8px 14px; border-radius: 999px; }
 
 #askWithModal { inset: 0; margin: 0; padding: 14px; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; box-sizing: border-box; color: inherit; }
@@ -284,7 +295,7 @@ html:not([data-theme="dark"]) .bottom-footer .footer-rate-link { background: lin
 .ask-copy-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 14px; }
 .ask-copy-tools [role="status"] { font-size: .82rem; }
 .ask-copy-tools textarea { width: 100%; font: inherit; }
-.btn-q-ask { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 12px; border: 1px solid #cdbce5; border-radius: 10px; background: linear-gradient(120deg,#fbe7f3,#e9e3ff); color: #483168; font: inherit; font-weight: 650; cursor: pointer; }
+.btn-q-ask { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 12px; border: 1px solid #cdbce5; border-radius: 10px; background: #eee9fa; color: #483168; font: inherit; font-weight: 650; cursor: pointer; }
 html[data-theme="dark"] .btn-q-ask { background: #362c49; border-color: #635375; color: #f6edff; }
 
 :is(button, a, input, select, [role="button"], [tabindex="0"]):focus-visible { outline: 3px solid var(--library-accent); outline-offset: 3px; }
