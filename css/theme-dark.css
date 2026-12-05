@@ -1791,6 +1791,12 @@ html[data-theme="dark"] .rating-popup-card {
   border-color: #243352 !important;
   color: #e6edf7 !important;
 }
+html[data-theme="dark"] .rating-popup-headline {
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .rating-popup-msg {
+  color: #cbd5e1 !important;
+}
 
 /* My Progress Modal */
 html[data-theme="dark"] .prog-stat-card {

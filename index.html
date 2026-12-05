@@ -1334,6 +1334,26 @@
     </div>
   </div>
 
+  <!-- Interactive Onboarding Spotlight Tour -->
+  <div id="tourOverlay" class="tour-overlay" style="display: none;"></div>
+  <div id="tourSpotlight" class="tour-spotlight" style="display: none;"></div>
+  <div id="tourTooltip" class="tour-tooltip" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="tourTitle" aria-live="polite">
+    <div class="tour-tooltip-header">
+      <span class="tour-step-badge" id="tourStepBadge">Step 1 of 6</span>
+      <button type="button" class="tour-close-btn" id="tourSkipBtn" title="Skip tour" aria-label="Skip tour">&times;</button>
+    </div>
+    <h4 class="tour-title" id="tourTitle">Google Drive Folder</h4>
+    <p class="tour-desc" id="tourDesc">Tap here anytime to open the Google Drive folder.</p>
+    <div class="tour-footer">
+      <button type="button" class="btn-tour-secondary" id="tourPrevBtn" disabled>
+        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i> <span>Previous</span>
+      </button>
+      <button type="button" class="btn-tour-primary" id="tourNextBtn">
+        <span>Next</span> <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+
   <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="false"></div>
 
   <dialog class="party-celebration-overlay" id="dec2Celebration" aria-labelledby="dec2CelebrationTitle" aria-describedby="dec2CelebrationMessage">

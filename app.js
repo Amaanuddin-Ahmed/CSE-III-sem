@@ -82,6 +82,9 @@
     selectedFiles: [],
     homeScrollY: 0,
     scrollMemory: {},
+    currentTourStep: 0,
+    tourActive: false,
+    tourTimers: [],
 
     // AI Chat & Sessions State
     activeChatId: null,
@@ -103,6 +106,8 @@
   const el = {
     brandHomeLink: document.getElementById('brandHomeLink'),
     brandSubText: document.getElementById('brandSubText'),
+    headerActions: document.querySelector('.header-actions'),
+    themeToggleBtn: document.getElementById('themeToggleBtn'),
     topDriveBtn: document.getElementById('topDriveBtn'),
     topDriveBtnText: document.getElementById('topDriveBtnText'),
     appBreadcrumb: document.getElementById('appBreadcrumb'),
@@ -257,8 +262,17 @@
     geminiUserPillText: document.getElementById('geminiUserPillText'),
     geminiPromptGrid: document.getElementById('geminiPromptGrid'),
 
-    // Toast
-    toastContainer: document.getElementById('toastContainer')
+    // Toast & Onboarding Tour
+    toastContainer: document.getElementById('toastContainer'),
+    tourOverlay: document.getElementById('tourOverlay'),
+    tourSpotlight: document.getElementById('tourSpotlight'),
+    tourTooltip: document.getElementById('tourTooltip'),
+    tourStepBadge: document.getElementById('tourStepBadge'),
+    tourTitle: document.getElementById('tourTitle'),
+    tourDesc: document.getElementById('tourDesc'),
+    tourSkipBtn: document.getElementById('tourSkipBtn'),
+    tourPrevBtn: document.getElementById('tourPrevBtn'),
+    tourNextBtn: document.getElementById('tourNextBtn')
   };
 
   // Temp holder for contribute context
@@ -390,6 +404,8 @@
     loadGeminiChats();
     setupImageAndCameraAttachment();
     setupSpeechRecognition();
+    initRatingPopup();
+    window.setTimeout(maybeStartOnboardingTour, 900);
   }
 
   // -------------------------------------------------------------
@@ -4930,11 +4946,28 @@ function formatGeminiResponse(rawText) {
 
     // Gemini Prompt Cards are bound dynamically inside renderGeminiSuggestions()
 
-    window.addEventListener('resize', updateTopDriveBtnLabel);
+    window.addEventListener('resize', () => {
+      updateTopDriveBtnLabel();
+      handleTourReposition();
+    });
 
-    // Global ESC key to close open modals
+    // Tour Navigation Controls
+    if (el.tourNextBtn) el.tourNextBtn.addEventListener('click', nextTourStep);
+    if (el.tourPrevBtn) el.tourPrevBtn.addEventListener('click', prevTourStep);
+    if (el.tourSkipBtn) el.tourSkipBtn.addEventListener('click', endTour);
+    if (el.tourOverlay) {
+      el.tourOverlay.addEventListener('click', (e) => {
+        if (e.target === el.tourOverlay) endTour();
+      });
+    }
+
+    // Global ESC key to close open modals & active tour
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        if (state.tourActive) {
+          endTour();
+          return;
+        }
         if (document.getElementById('askWithModal').open) return;
         if (el.geminiSidebar && el.geminiSidebar.classList.contains('open')) {
           closeGeminiSidebar();
@@ -5014,6 +5047,380 @@ function formatGeminiResponse(rawText) {
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#039;');
+  }
+
+  // -------------------------------------------------------------
+  // Interactive Onboarding Spotlight Tour (Steps 1–6)
+  // -------------------------------------------------------------
+  const TOUR_STORAGE_KEY = 'mgit_tour_seen_v3';
+
+  function safeStorageGet(store, key) {
+    try { return store.getItem(key); } catch (_) { return null; }
+  }
+
+  function safeStorageSet(store, key, val) {
+    try { store.setItem(key, val); } catch (_) {}
+  }
+
+  function isAnyBlockingModalOpen() {
+    const modalIds = [
+      'geminiModal', 'questionModal', 'solutionModal', 'notesReaderModal',
+      'contribWarningModal', 'contribUploadModal', 'practiceSelectorModal',
+      'practiceExitModal', 'progressModal', 'a2hsModal'
+    ];
+    if (modalIds.some(id => {
+      const node = document.getElementById(id);
+      return node && node.style.display !== 'none' && node.style.display !== '';
+    })) return true;
+    const askModal = document.getElementById('askWithModal');
+    if (askModal && askModal.open) return true;
+    const celeb = document.getElementById('dec2Celebration');
+    if (celeb && celeb.open) return true;
+    const sessionScreen = document.getElementById('practiceSessionScreen');
+    if (sessionScreen && sessionScreen.style.display !== 'none' && sessionScreen.style.display !== '') return true;
+    return false;
+  }
+
+  const TOUR_STEPS = [
+    {
+      targetKey: 'topDriveBtn',
+      badge: 'Step 1 of 6',
+      title: 'Google Drive Folder',
+      desc: 'Tap here anytime to open the Google Drive folder. It automatically updates to match your active semester, subject, Notes, or PYQs.',
+      isLast: false,
+      scrollAction: () => window.scrollTo({ top: 0, behavior: 'auto' })
+    },
+    {
+      targetKey: 'primarySemesterGrid',
+      badge: 'Step 2 of 6',
+      title: 'Choose Your Semester',
+      desc: 'Start with Semester 1 or Semester 3 to browse subjects, notes, and past papers. Semester 3 also includes Mid-1, Mid-2, and Semester End study tools.',
+      isLast: false,
+      scrollAction: () => {
+        const target = el.primarySemesterGrid;
+        if (!target) return;
+        target.scrollIntoView({ behavior: 'auto', block: 'center' });
+      }
+    },
+    {
+      targetKey: 'upcomingSemesterGrid',
+      badge: 'Step 3 of 6',
+      title: 'Upcoming Semesters',
+      desc: 'Semester 2 and Semester 4 are clickable too — explore their subjects and open verified Drive folders anytime.',
+      isLast: false,
+      scrollAction: () => {
+        const target = el.upcomingSemesterGrid;
+        if (!target) return;
+        target.scrollIntoView({ behavior: 'auto', block: 'center' });
+      }
+    },
+    {
+      targetKey: 'mobileHeaderHistory',
+      badge: 'Step 4 of 6',
+      title: 'Back, Breadcrumbs & Forward',
+      desc: 'Use these arrows or breadcrumb links to move smoothly between Home, semesters, subjects, Notes, and PYQs.',
+      isLast: false,
+      scrollAction: () => window.scrollTo({ top: 0, behavior: 'auto' })
+    },
+    {
+      targetKey: 'headerActions',
+      badge: 'Step 5 of 6',
+      title: 'Theme & App Install',
+      desc: 'Switch between light and dark mode with the moon button, or tap Add to Home Screen to install MGIT PYQ Hub as an app.',
+      isLast: false,
+      scrollAction: () => window.scrollTo({ top: 0, behavior: 'auto' })
+    },
+    {
+      targetKey: 'floatingGeminiBtn',
+      badge: 'Step 6 of 6',
+      title: 'AI Study Assistant',
+      desc: 'Tap AI Help anytime to ask doubts across Semesters 1–4, attach a question-paper photo, or get step-by-step exam answers.',
+      isLast: true,
+      scrollAction: null
+    }
+  ];
+
+  function maybeStartOnboardingTour() {
+    if (safeStorageGet(localStorage, TOUR_STORAGE_KEY) || safeStorageGet(sessionStorage, TOUR_STORAGE_KEY)) return;
+    if (state.currentView !== 'home' || state.activeSemester || state.currentSubject) return;
+    if (state.tourActive || document.body.classList.contains('tour-active')) return;
+    if (isAnyBlockingModalOpen()) return;
+    startOnboardingTour();
+  }
+
+  function startOnboardingTour() {
+    if (!el.tourOverlay || !el.tourSpotlight || !el.tourTooltip) return;
+    state.tourActive = true;
+    state.currentTourStep = 0;
+    document.body.classList.add('tour-active');
+    el.tourOverlay.style.display = 'block';
+    el.tourSpotlight.style.display = 'block';
+    el.tourTooltip.style.display = 'block';
+    window.addEventListener('scroll', handleTourReposition, { passive: true });
+    renderTourStep(0);
+  }
+  window.startOnboardingTour = startOnboardingTour;
+
+  function renderTourStep(stepIdx) {
+    if (stepIdx < 0 || stepIdx >= TOUR_STEPS.length) {
+      endTour();
+      return;
+    }
+
+    state.currentTourStep = stepIdx;
+    const step = TOUR_STEPS[stepIdx];
+    const targetEl = el[step.targetKey];
+
+    if (step.scrollAction) {
+      step.scrollAction();
+    }
+
+    if (el.tourStepBadge) el.tourStepBadge.textContent = step.badge;
+    if (el.tourTitle) el.tourTitle.textContent = step.title;
+    if (el.tourDesc) el.tourDesc.textContent = step.desc;
+    if (el.tourTooltip) {
+      el.tourTooltip.classList.toggle('tour-step-ai', step.targetKey === 'floatingGeminiBtn');
+    }
+
+    if (el.tourPrevBtn) {
+      el.tourPrevBtn.disabled = (stepIdx === 0);
+    }
+
+    if (el.tourNextBtn) {
+      el.tourNextBtn.innerHTML = step.isLast
+        ? '<span>Finish</span> <i class="fa-solid fa-check" aria-hidden="true"></i>'
+        : '<span>Next</span> <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>';
+    }
+
+    updateTourSpotlightAndTooltip(targetEl);
+    state.tourTimers.forEach(clearTimeout);
+    state.tourTimers = [
+      setTimeout(() => updateTourSpotlightAndTooltip(targetEl), 120),
+      setTimeout(() => updateTourSpotlightAndTooltip(targetEl), 350)
+    ];
+  }
+
+  function updateTourSpotlightAndTooltip(targetEl) {
+    if (!state.tourActive) return;
+    if (!targetEl || !el.tourSpotlight || !el.tourTooltip) return;
+
+    const rect = targetEl.getBoundingClientRect();
+    if (!rect || (rect.width === 0 && rect.height === 0)) return;
+
+    const isGridStep = targetEl === el.primarySemesterGrid || targetEl === el.upcomingSemesterGrid;
+    const pad = isGridStep ? 10 : 6;
+    const r = isGridStep ? 18 : (targetEl === el.floatingGeminiBtn ? 26 : (targetEl === el.topDriveBtn ? 18 : 14));
+
+    el.tourSpotlight.style.display = 'block';
+    el.tourSpotlight.style.top = `${Math.round(rect.top - pad)}px`;
+    el.tourSpotlight.style.left = `${Math.round(rect.left - pad)}px`;
+    el.tourSpotlight.style.width = `${Math.round(rect.width + pad * 2)}px`;
+    el.tourSpotlight.style.height = `${Math.round(rect.height + pad * 2)}px`;
+    el.tourSpotlight.style.borderRadius = `${r}px`;
+
+    const tooltipWidth = Math.min(340, window.innerWidth - 32);
+    const actualTooltipHeight = el.tourTooltip.offsetHeight || 240;
+    const margin = 16;
+
+    let top;
+    let left;
+
+    if (targetEl === el.floatingGeminiBtn) {
+      if (window.innerWidth > 640) {
+        left = rect.left - tooltipWidth - 20;
+        top = Math.max(16, Math.min(window.innerHeight - actualTooltipHeight - 16, rect.bottom - actualTooltipHeight));
+      } else {
+        top = rect.top - actualTooltipHeight - 24;
+        left = Math.max(16, (window.innerWidth - tooltipWidth) / 2);
+      }
+    } else if (targetEl === el.topDriveBtn || targetEl === el.headerActions || targetEl === el.mobileHeaderHistory) {
+      top = rect.bottom + margin;
+      left = targetEl === el.mobileHeaderHistory
+        ? (window.innerWidth - tooltipWidth) / 2
+        : rect.right - tooltipWidth;
+    } else if (isGridStep) {
+      const aboveTop = rect.top - actualTooltipHeight - 18;
+      const belowTop = rect.bottom + 18;
+      if (belowTop + actualTooltipHeight <= window.innerHeight - 16) {
+        top = belowTop;
+      } else if (aboveTop >= 16) {
+        top = aboveTop;
+      } else {
+        top = window.innerHeight - actualTooltipHeight - 16;
+      }
+      left = (window.innerWidth - tooltipWidth) / 2;
+    } else {
+      top = Math.max(80, rect.top + 20);
+      left = (window.innerWidth - tooltipWidth) / 2;
+    }
+
+    const maxLeft = window.innerWidth - tooltipWidth - 16;
+    if (left > maxLeft) left = maxLeft;
+    if (left < 16) left = 16;
+
+    const maxTop = window.innerHeight - actualTooltipHeight - 16;
+    if (top > maxTop) top = maxTop;
+    if (top < 16) top = 16;
+
+    el.tourTooltip.style.top = `${Math.round(top)}px`;
+    el.tourTooltip.style.left = `${Math.round(left)}px`;
+  }
+
+  function handleTourReposition() {
+    if (!state.tourActive || !el.tourTooltip || el.tourTooltip.style.display === 'none') return;
+    const step = TOUR_STEPS[state.currentTourStep];
+    if (step && el[step.targetKey]) {
+      updateTourSpotlightAndTooltip(el[step.targetKey]);
+    }
+  }
+
+  function nextTourStep() {
+    if (state.currentTourStep >= TOUR_STEPS.length - 1) {
+      endTour();
+    } else {
+      renderTourStep(state.currentTourStep + 1);
+    }
+  }
+
+  function prevTourStep() {
+    if (state.currentTourStep > 0) {
+      renderTourStep(state.currentTourStep - 1);
+    }
+  }
+
+  function endTour() {
+    state.tourActive = false;
+    state.tourTimers.forEach(clearTimeout);
+    state.tourTimers = [];
+    document.body.classList.remove('tour-active');
+    if (el.tourOverlay) el.tourOverlay.style.display = 'none';
+    if (el.tourSpotlight) el.tourSpotlight.style.display = 'none';
+    if (el.tourTooltip) el.tourTooltip.style.display = 'none';
+    window.removeEventListener('scroll', handleTourReposition);
+    safeStorageSet(localStorage, TOUR_STORAGE_KEY, 'true');
+    safeStorageSet(sessionStorage, TOUR_STORAGE_KEY, 'true');
+  }
+
+  // -------------------------------------------------------------
+  // Website Rating Popup (After 1 Minute of Opening Site)
+  // -------------------------------------------------------------
+  function initRatingPopup() {
+    const RATING_THRESHOLD_MS = 60000; // 1 minute after opening the site (active visible time)
+    const DISMISS_KEY = 'mgit_rating_dismissed';
+    const RATED_KEY = 'mgit_site_rated';
+
+    let activeTimeMs = 0;
+    let lastActiveTime = null;
+    let timerInterval = null;
+    let isShowing = false;
+
+    function dismissPopup() {
+      safeStorageSet(sessionStorage, DISMISS_KEY, '1');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      const popup = document.getElementById('ratingPopup');
+      if (popup) {
+        popup.style.opacity = '0';
+        popup.style.transform = 'translateY(12px) scale(0.95)';
+        setTimeout(() => popup.remove(), 350);
+      }
+    }
+
+    function recordRated() {
+      safeStorageSet(localStorage, RATED_KEY, '1');
+      safeStorageSet(sessionStorage, DISMISS_KEY, '1');
+      dismissPopup();
+    }
+
+    // Hook up footer "Rate now" button so rating from footer also stops the popup
+    const footerRateBtn = document.getElementById('footerRateBtn');
+    if (footerRateBtn) {
+      footerRateBtn.addEventListener('click', recordRated);
+    }
+
+    if (safeStorageGet(localStorage, RATED_KEY) === '1' || safeStorageGet(sessionStorage, DISMISS_KEY) === '1') {
+      return;
+    }
+
+    function renderRatingPopup() {
+      const popup = document.createElement('div');
+      popup.id = 'ratingPopup';
+      popup.setAttribute('role', 'dialog');
+      popup.setAttribute('aria-label', 'Rate MGIT PYQ Hub');
+      popup.innerHTML = `
+        <div class="rating-popup-card">
+          <div class="rating-popup-stars" aria-label="5 stars">
+            <i class="fa-solid fa-star" aria-hidden="true"></i>
+            <i class="fa-solid fa-star" aria-hidden="true"></i>
+            <i class="fa-solid fa-star" aria-hidden="true"></i>
+            <i class="fa-solid fa-star" aria-hidden="true"></i>
+            <i class="fa-solid fa-star" aria-hidden="true"></i>
+          </div>
+          <h4 class="rating-popup-headline">Help make this hub better for everyone ⭐</h4>
+          <p class="rating-popup-msg">Taking just <strong>10 seconds</strong> to drop a quick rating helps improve paper coverage and the study experience for every student.</p>
+          <div class="rating-popup-actions">
+            <a href="https://tally.so/r/8N1QaP" target="_blank" rel="noopener noreferrer" class="rating-btn-primary" id="rateNowBtn">
+              <i class="fa-solid fa-star" style="font-size:11px; margin-right:4px;" aria-hidden="true"></i> Rate now
+            </a>
+            <button type="button" class="rating-btn-secondary" id="rateLaterBtn">Later</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(popup);
+
+      requestAnimationFrame(() => {
+        popup.style.opacity = '1';
+        popup.style.transform = 'translateY(0) scale(1)';
+      });
+
+      const rateNowBtn = popup.querySelector('#rateNowBtn');
+      const rateLaterBtn = popup.querySelector('#rateLaterBtn');
+      if (rateNowBtn) rateNowBtn.addEventListener('click', recordRated);
+      if (rateLaterBtn) rateLaterBtn.addEventListener('click', dismissPopup);
+    }
+
+    function showPopup() {
+      if (isShowing || safeStorageGet(localStorage, RATED_KEY) === '1' || safeStorageGet(sessionStorage, DISMISS_KEY) === '1') return;
+      if (document.getElementById('ratingPopup')) return;
+      // Never interrupt the onboarding tour, an open modal, AI chat, or practice session.
+      if (state.tourActive || document.body.classList.contains('tour-active') || isAnyBlockingModalOpen()) {
+        return; // The 1-second interval will retry as soon as the screen is free.
+      }
+      isShowing = true;
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      renderRatingPopup();
+    }
+
+    function updateActiveTime() {
+      if (document.hidden) {
+        lastActiveTime = null;
+        return;
+      }
+      const now = Date.now();
+      if (!lastActiveTime) {
+        lastActiveTime = now;
+        return;
+      }
+      const delta = now - lastActiveTime;
+      lastActiveTime = now;
+      if (delta > 0 && delta <= 5000) {
+        activeTimeMs += delta;
+      }
+      if (activeTimeMs >= RATING_THRESHOLD_MS) {
+        showPopup();
+      }
+    }
+
+    lastActiveTime = document.hidden ? null : Date.now();
+    document.addEventListener('visibilitychange', () => {
+      lastActiveTime = document.hidden ? null : Date.now();
+    });
+    timerInterval = setInterval(updateActiveTime, 1000);
   }
 
   // -------------------------------------------------------------
