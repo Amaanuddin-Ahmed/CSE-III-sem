@@ -5302,17 +5302,87 @@ function formatGeminiResponse(rawText) {
   }
 
   // -------------------------------------------------------------
-  // Website Rating Popup (After 1 Minute of Opening Site)
+  // Website Rating Popup (After 1 Minute — Character + Slim 1-10 Slider)
   // -------------------------------------------------------------
   function initRatingPopup() {
+    const TALLY_FORM_ID = '8N1QaP';
+    const TALLY_EMBED_JS = 'https://tally.so/widgets/embed.js';
+    const TALLY_DIRECT_URL = 'https://tally.so/r/8N1QaP';
     const RATING_THRESHOLD_MS = 60000; // 1 minute after opening the site (active visible time)
     const DISMISS_KEY = 'mgit_rating_dismissed';
     const RATED_KEY = 'mgit_site_rated';
+    const RATING_VAL_KEY = 'mgit_site_rating_value';
 
     let activeTimeMs = 0;
     let lastActiveTime = null;
     let timerInterval = null;
     let isShowing = false;
+    let tallyLoadPromise = null;
+    let submittedHandled = false;
+
+    function getMoodLabel(score) {
+      if (score >= 10) return 'Loved it!';
+      if (score >= 9) return 'Great!';
+      if (score >= 7) return 'Really good';
+      if (score >= 5) return 'Decent';
+      return 'Needs work';
+    }
+
+    function ensureTallyWidgetScript() {
+      if (window.Tally && typeof window.Tally.openPopup === 'function') {
+        return Promise.resolve(true);
+      }
+      if (tallyLoadPromise) return tallyLoadPromise;
+
+      tallyLoadPromise = new Promise((resolve) => {
+        const existing = document.querySelector(`script[src="${TALLY_EMBED_JS}"]`);
+        const timeoutId = setTimeout(() => {
+          resolve(Boolean(window.Tally && typeof window.Tally.openPopup === 'function'));
+        }, 3500);
+
+        if (existing) {
+          existing.addEventListener('load', () => {
+            clearTimeout(timeoutId);
+            resolve(Boolean(window.Tally && typeof window.Tally.openPopup === 'function'));
+          }, { once: true });
+          existing.addEventListener('error', () => {
+            clearTimeout(timeoutId);
+            resolve(false);
+          }, { once: true });
+          return;
+        }
+
+        const script = document.createElement('script');
+        script.src = TALLY_EMBED_JS;
+        script.async = true;
+        script.onload = () => {
+          clearTimeout(timeoutId);
+          resolve(Boolean(window.Tally && typeof window.Tally.openPopup === 'function'));
+        };
+        script.onerror = () => {
+          clearTimeout(timeoutId);
+          resolve(false);
+        };
+        document.head.appendChild(script);
+      });
+
+      return tallyLoadPromise;
+    }
+
+    function closeFallbackTallyModal() {
+      const modal = document.getElementById('tallyFallbackModal');
+      if (modal) modal.remove();
+    }
+
+    function removePopupDom() {
+      isShowing = false;
+      const popup = document.getElementById('ratingPopup');
+      if (popup) {
+        popup.style.opacity = '0';
+        popup.style.transform = 'translateY(14px) scale(0.95)';
+        setTimeout(() => popup.remove(), 350);
+      }
+    }
 
     function dismissPopup() {
       safeStorageSet(sessionStorage, DISMISS_KEY, '1');
@@ -5320,51 +5390,194 @@ function formatGeminiResponse(rawText) {
         clearInterval(timerInterval);
         timerInterval = null;
       }
-      const popup = document.getElementById('ratingPopup');
-      if (popup) {
-        popup.style.opacity = '0';
-        popup.style.transform = 'translateY(12px) scale(0.95)';
-        setTimeout(() => popup.remove(), 350);
-      }
+      removePopupDom();
     }
 
-    function recordRated() {
+    function recordRated(score) {
+      if (submittedHandled) return;
+      submittedHandled = true;
+      if (Number.isFinite(score)) {
+        safeStorageSet(localStorage, RATING_VAL_KEY, String(score));
+      }
       safeStorageSet(localStorage, RATED_KEY, '1');
       safeStorageSet(sessionStorage, DISMISS_KEY, '1');
-      dismissPopup();
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      closeFallbackTallyModal();
+      removePopupDom();
+      showToast('Thanks for rating MGIT PYQ Hub! ⭐');
     }
 
-    // Hook up footer "Rate now" button so rating from footer also stops the popup
-    const footerRateBtn = document.getElementById('footerRateBtn');
-    if (footerRateBtn) {
-      footerRateBtn.addEventListener('click', recordRated);
+    window.addEventListener('message', (event) => {
+      if (event.origin !== 'https://tally.so') return;
+      let payload = event.data;
+      if (typeof payload === 'string') {
+        try {
+          payload = JSON.parse(payload);
+        } catch (err) {
+          return;
+        }
+      }
+      if (payload && payload.event === 'Tally.FormSubmit') {
+        const storedScore = Number(safeStorageGet(localStorage, RATING_VAL_KEY));
+        recordRated(Number.isFinite(storedScore) ? storedScore : 10);
+      }
+    });
+
+    function openFallbackTallyModal(score) {
+      closeFallbackTallyModal();
+      const semesterParam = encodeURIComponent(state.currentSemester || 'home');
+      const embedUrl = `https://tally.so/embed/${TALLY_FORM_ID}?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1&rating=${encodeURIComponent(score)}&semester=${semesterParam}`;
+
+      const backdrop = document.createElement('div');
+      backdrop.id = 'tallyFallbackModal';
+      backdrop.className = 'modal-backdrop';
+      backdrop.style.display = 'flex';
+      backdrop.style.zIndex = '100020';
+      backdrop.setAttribute('role', 'dialog');
+      backdrop.setAttribute('aria-modal', 'true');
+      backdrop.setAttribute('aria-label', 'Rate MGIT PYQ Hub');
+      backdrop.innerHTML = `
+        <div class="modal-dialog tally-fallback-dialog">
+          <div class="modal-header">
+            <h4 class="modal-dialog-title">
+              <i class="fa-solid fa-star" style="color: #6366f1; margin-right: 6px;" aria-hidden="true"></i> Rate MGIT PYQ Hub (${escapeHtml(String(score))}/10)
+            </h4>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <a href="${TALLY_DIRECT_URL}" target="_blank" rel="noopener noreferrer" style="font-size:12px; font-weight:600; color:#6366f1; text-decoration:none;">Open tab <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+              <button type="button" class="modal-close-btn" id="closeTallyFallbackBtn" aria-label="Close rating form">&times;</button>
+            </div>
+          </div>
+          <div class="modal-body tally-fallback-body">
+            <iframe class="tally-fallback-iframe" src="${embedUrl}" title="Rate MGIT PYQ Hub" loading="eager"></iframe>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(backdrop);
+
+      const closeBtn = backdrop.querySelector('#closeTallyFallbackBtn');
+      if (closeBtn) closeBtn.addEventListener('click', closeFallbackTallyModal);
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeFallbackTallyModal();
+      });
     }
 
-    if (safeStorageGet(localStorage, RATED_KEY) === '1' || safeStorageGet(sessionStorage, DISMISS_KEY) === '1') {
-      return;
+    async function launchTallyWithScore(score) {
+      submittedHandled = false;
+      safeStorageSet(localStorage, RATING_VAL_KEY, String(score));
+      const semester = String(state.currentSemester || 'home');
+      const ready = await ensureTallyWidgetScript();
+
+      if (ready && window.Tally && typeof window.Tally.openPopup === 'function') {
+        removePopupDom();
+        try {
+          window.Tally.openPopup(TALLY_FORM_ID, {
+            layout: 'modal',
+            width: 480,
+            hideTitle: true,
+            autoClose: 1600,
+            hiddenFields: {
+              rating: String(score),
+              semester
+            },
+            onSubmit: () => recordRated(score)
+          });
+          return;
+        } catch (err) {
+          // Fall through cleanly to embedded modal fallback below.
+        }
+      }
+
+      removePopupDom();
+      openFallbackTallyModal(score);
     }
 
     function renderRatingPopup() {
+      ensureTallyWidgetScript();
+      const saved = Number(safeStorageGet(localStorage, RATING_VAL_KEY));
+      const initialScore = Number.isInteger(saved) && saved >= 1 && saved <= 10 ? saved : 10;
+      const initialProgress = (initialScore - 1) / 9;
+
       const popup = document.createElement('div');
       popup.id = 'ratingPopup';
       popup.setAttribute('role', 'dialog');
       popup.setAttribute('aria-label', 'Rate MGIT PYQ Hub');
       popup.innerHTML = `
         <div class="rating-popup-card">
-          <div class="rating-popup-stars" aria-label="5 stars">
-            <i class="fa-solid fa-star" aria-hidden="true"></i>
-            <i class="fa-solid fa-star" aria-hidden="true"></i>
-            <i class="fa-solid fa-star" aria-hidden="true"></i>
-            <i class="fa-solid fa-star" aria-hidden="true"></i>
-            <i class="fa-solid fa-star" aria-hidden="true"></i>
+          <button type="button" class="rating-popup-close" id="ratingCloseBtn" aria-label="Dismiss rating popup" title="Dismiss">&times;</button>
+          <div class="rating-buddy-row" aria-hidden="true">
+            <svg class="rating-buddy-svg" viewBox="0 0 110 94" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="ratingCatFur" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fbbf24" />
+                  <stop offset="55%" stop-color="#f59e0b" />
+                  <stop offset="100%" stop-color="#ea580c" />
+                </linearGradient>
+                <linearGradient id="ratingCatEar" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#fbcfe8" />
+                  <stop offset="100%" stop-color="#f472b6" />
+                </linearGradient>
+              </defs>
+              <ellipse cx="52" cy="86" rx="26" ry="4.5" fill="rgba(15, 23, 42, 0.1)" />
+              <ellipse cx="52" cy="70" rx="20" ry="15" fill="url(#ratingCatFur)" />
+              <ellipse cx="52" cy="72" rx="11" ry="10" fill="#fffbeb" />
+              <path d="M36 62 Q52 69 68 62" stroke="#4f46e5" stroke-width="3.5" stroke-linecap="round" fill="none" />
+              <circle cx="52" cy="67" r="3.6" fill="#fde047" stroke="#ca8a04" stroke-width="1" />
+              <g class="rating-buddy-arm">
+                <path d="M70 64 Q85 48 84 35" stroke="url(#ratingCatFur)" stroke-width="8.5" stroke-linecap="round" fill="none" />
+                <circle cx="84" cy="34" r="5" fill="#fef3c7" stroke="#ea580c" stroke-width="1" />
+              </g>
+              <ellipse cx="42" cy="83" rx="6" ry="4.5" fill="#fef3c7" stroke="#ea580c" stroke-width="0.9" />
+              <ellipse cx="62" cy="83" rx="6" ry="4.5" fill="#fef3c7" stroke="#ea580c" stroke-width="0.9" />
+              <polygon points="31,32 23,11 43,23" fill="url(#ratingCatFur)" />
+              <polygon points="32,29 27,16 40,23" fill="url(#ratingCatEar)" />
+              <polygon points="73,32 81,11 61,23" fill="url(#ratingCatFur)" />
+              <polygon points="72,29 77,16 64,23" fill="url(#ratingCatEar)" />
+              <ellipse cx="52" cy="40" rx="24" ry="20" fill="url(#ratingCatFur)" />
+              <ellipse cx="52" cy="45" rx="17" ry="13" fill="#fffbeb" />
+              <ellipse cx="36" cy="46" rx="4" ry="2.4" fill="#fda4af" opacity="0.72" />
+              <ellipse cx="68" cy="46" rx="4" ry="2.4" fill="#fda4af" opacity="0.72" />
+              <path d="M39 39 Q43 34 47 39" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round" fill="none" />
+              <path d="M57 39 Q61 34 65 39" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round" fill="none" />
+              <polygon points="50,43 54,43 52,46" fill="#fb7185" />
+              <path d="M46 49 Q52 55 58 49" stroke="#1e293b" stroke-width="2" stroke-linecap="round" fill="none" />
+            </svg>
+            <span class="rating-hi-bubble">Hi!</span>
           </div>
-          <h4 class="rating-popup-headline">Help make this hub better for everyone ⭐</h4>
-          <p class="rating-popup-msg">Taking just <strong>10 seconds</strong> to drop a quick rating helps improve paper coverage and the study experience for every student.</p>
+          <h4 class="rating-popup-headline">How did you feel using the site?</h4>
+          <p class="rating-popup-msg">Drag the bar below from 1 to 10</p>
+          <div class="rating-score-pill" aria-live="polite">
+            <span id="ratingScoreText">${initialScore} / 10</span>
+            <span aria-hidden="true">&middot;</span>
+            <span id="ratingMoodText">${getMoodLabel(initialScore)}</span>
+          </div>
+          <div class="rating-slider-wrap">
+            <div class="rating-slider-track" id="ratingSliderTrack" style="--slider-progress: ${initialProgress};">
+              <div class="rating-slider-fill" aria-hidden="true">
+                <span class="rating-slider-sparkles"></span>
+              </div>
+              <input
+                type="range"
+                id="ratingRangeInput"
+                class="rating-slider-input"
+                min="1"
+                max="10"
+                step="1"
+                value="${initialScore}"
+                aria-label="Rate MGIT PYQ Hub from 1 to 10"
+              />
+              <span class="rating-slider-thumb" aria-hidden="true"></span>
+            </div>
+            <div class="rating-slider-scale" aria-hidden="true">
+              <span>1</span>
+              <span>5</span>
+              <span>10</span>
+            </div>
+          </div>
           <div class="rating-popup-actions">
-            <a href="https://tally.so/r/8N1QaP" target="_blank" rel="noopener noreferrer" class="rating-btn-primary" id="rateNowBtn">
-              <i class="fa-solid fa-star" style="font-size:11px; margin-right:4px;" aria-hidden="true"></i> Rate now
-            </a>
-            <button type="button" class="rating-btn-secondary" id="rateLaterBtn">Later</button>
+            <button type="button" class="rating-btn-primary" id="ratingSubmitBtn">Submit (${initialScore}/10)</button>
           </div>
         </div>
       `;
@@ -5375,18 +5588,48 @@ function formatGeminiResponse(rawText) {
         popup.style.transform = 'translateY(0) scale(1)';
       });
 
-      const rateNowBtn = popup.querySelector('#rateNowBtn');
-      const rateLaterBtn = popup.querySelector('#rateLaterBtn');
-      if (rateNowBtn) rateNowBtn.addEventListener('click', recordRated);
-      if (rateLaterBtn) rateLaterBtn.addEventListener('click', dismissPopup);
+      const closeBtn = popup.querySelector('#ratingCloseBtn');
+      const rangeInput = popup.querySelector('#ratingRangeInput');
+      const sliderTrack = popup.querySelector('#ratingSliderTrack');
+      const scoreText = popup.querySelector('#ratingScoreText');
+      const moodText = popup.querySelector('#ratingMoodText');
+      const submitBtn = popup.querySelector('#ratingSubmitBtn');
+
+      function syncSliderUi(val) {
+        const clamped = Math.max(1, Math.min(10, Math.round(Number(val) || 10)));
+        const progress = (clamped - 1) / 9;
+        if (sliderTrack) sliderTrack.style.setProperty('--slider-progress', String(progress));
+        if (scoreText) scoreText.textContent = `${clamped} / 10`;
+        if (moodText) moodText.textContent = getMoodLabel(clamped);
+        if (submitBtn) submitBtn.textContent = `Submit (${clamped}/10)`;
+        return clamped;
+      }
+
+      if (rangeInput) {
+        rangeInput.addEventListener('input', (e) => syncSliderUi(e.target.value));
+        rangeInput.addEventListener('change', (e) => syncSliderUi(e.target.value));
+      }
+
+      if (closeBtn) {
+        closeBtn.addEventListener('click', dismissPopup);
+      }
+
+      if (submitBtn) {
+        submitBtn.addEventListener('click', () => {
+          const val = rangeInput ? syncSliderUi(rangeInput.value) : 10;
+          launchTallyWithScore(val);
+        });
+      }
     }
 
-    function showPopup() {
-      if (isShowing || safeStorageGet(localStorage, RATED_KEY) === '1' || safeStorageGet(sessionStorage, DISMISS_KEY) === '1') return;
+    function openRatingPopup(forceOpen) {
       if (document.getElementById('ratingPopup')) return;
-      // Never interrupt the onboarding tour, an open modal, AI chat, or practice session.
-      if (state.tourActive || document.body.classList.contains('tour-active') || isAnyBlockingModalOpen()) {
-        return; // The 1-second interval will retry as soon as the screen is free.
+      if (!forceOpen) {
+        if (isShowing || safeStorageGet(localStorage, RATED_KEY) === '1' || safeStorageGet(sessionStorage, DISMISS_KEY) === '1') return;
+        // Never interrupt the onboarding tour, an open modal, AI chat, or practice session.
+        if (state.tourActive || document.body.classList.contains('tour-active') || isAnyBlockingModalOpen()) {
+          return; // The 1-second interval will retry as soon as the screen is free.
+        }
       }
       isShowing = true;
       if (timerInterval) {
@@ -5394,6 +5637,19 @@ function formatGeminiResponse(rawText) {
         timerInterval = null;
       }
       renderRatingPopup();
+    }
+
+    // Hook up footer "Rate now" button to open this in-site rating card directly
+    const footerRateBtn = document.getElementById('footerRateBtn');
+    if (footerRateBtn) {
+      footerRateBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        openRatingPopup(true);
+      });
+    }
+
+    if (safeStorageGet(localStorage, RATED_KEY) === '1' || safeStorageGet(sessionStorage, DISMISS_KEY) === '1') {
+      return;
     }
 
     function updateActiveTime() {
@@ -5412,7 +5668,7 @@ function formatGeminiResponse(rawText) {
         activeTimeMs += delta;
       }
       if (activeTimeMs >= RATING_THRESHOLD_MS) {
-        showPopup();
+        openRatingPopup(false);
       }
     }
 
