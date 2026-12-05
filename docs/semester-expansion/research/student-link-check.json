@@ -1,0 +1,585 @@
+{
+  "checkedAt": "2026-12-05T11:43:02.711Z",
+  "method": "Unauthenticated GET of folder URL; checked final host and page title. Does not test file downloads.",
+  "results": [
+    {
+      "path": "WEBSITE",
+      "id": "1ACP5xm7NUdgXR7Go0sUV_5lULXVKGzrF",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "WEBSITE – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / sem 4",
+      "id": "1F2NJHv9Wlxy1LidxsZrYf7gIQfwd3rYe",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "sem 4 – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / sem 4 / Machine Learning",
+      "id": "1zeVCvVFMkpwL2Q1kgtTKctzKCzwhsexB",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Machine Learning – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / sem 4 / Computer Networks",
+      "id": "1ouJuCSBhVv9oJcRa3yRb7sKGCW6Dn7eu",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Computer Networks – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / sem 4 / Algorithm Design and Analysis",
+      "id": "18q64bacQNzNa5pO-0qrFfRfEkK2Y_qWl",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Algorithm Design and Analysis – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / sem 4 / Operating Systems",
+      "id": "1aPiNSEMCE0Ta7ZdvmGtpW3cWur05C38L",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Operating Systems – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / sem 4 / COSM",
+      "id": "1Ex4_6P9qhT4EMnfmtfqH4nDnkIOZzvgH",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "COSM – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 2",
+      "id": "1e3nXCGZOJCMnV3NWg8F0gD0UFpiae0lZ",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "SEM 2 – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 2 / Data Structures",
+      "id": "1UVOXrl9Bzg64C6u-pqFVqxJR43XQjHRs",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Data Structures – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 2 / Data Structures / PYQ's",
+      "id": "1-WY-QfMTQUp3QXxbaA-FMQGDE7eF2UcO",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "PYQ&#39;s – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 2 / Data Structures / Notes",
+      "id": "1HpMhcYkMdhNPpjjqC7f3CLO_rTMJePZH",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Notes – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 2 / ELCS",
+      "id": "1kgR99XpMXkQL31EyNjxEO6tXR_SzmV-k",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "ELCS – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 2 / ELCS / PYQ's",
+      "id": "1zw_emXnvPjvDndW4eUj55c1g1c-rOM1h",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "PYQ&#39;s – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 2 / ELCS / Notes",
+      "id": "1Z8xERLff6DMAuyi-ma1kvIyUEwtdebxx",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Notes – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 2 / EG-CAD",
+      "id": "1RneKBVk0nbOQQur5MyxUmwwN1LsmRxqA",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "EG-CAD – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 2 / EG-CAD / PYQ's",
+      "id": "1rzfPHmylh6j4UaC44J9spkqWsEeLzsxX",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "PYQ&#39;s – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 2 / EG-CAD / Notes",
+      "id": "15e4f175zjIsz4yHdzWVe0Mk7hv_Vappl",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Notes – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 2 / Advanced Engineering Physics",
+      "id": "1so-gVA08tsVTzUvUJH9Aie47oi-9V3Y3",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Advanced Engineering Physics – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 2 / Advanced Engineering Physics / Pyq's",
+      "id": "1B6B0_yY0DN7JPMj9lMEXmMFaj1boKkED",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Pyq&#39;s – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 2 / Advanced Engineering Physics / Notes",
+      "id": "1dBqc_yoD7wcrHiK0GLZ0r10_MOwISG_b",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Notes – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 2 / ODEVC",
+      "id": "1kRGJa8EkQvXvxpc6QV7QlHILqlRyp4i5",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "ODEVC – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 2 / ODEVC / PYQ's",
+      "id": "13KmCZAxOrC5cg7SrQoK4TaN7iAV8c6xU",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "PYQ&#39;s – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 2 / ODEVC / Notes",
+      "id": "1QWZdyAw1rwIHtOi7yo77L-yxqjlDhTYn",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Notes – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 1",
+      "id": "11_vmk8TTRl-_cQZLKqR3XPtV0e674KbF",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "SEM 1 – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 1 / Electronic devices and Circuits",
+      "id": "1l_cFSsfvwhEtmBne427-fSDcpOQCQ8rN",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Electronic devices and Circuits – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 1 / Electronic devices and Circuits / PYQ's",
+      "id": "1P7lsriFs5WZohacW8SINJ3ZceLZJ6fqD",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "PYQ&#39;s – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 1 / Electronic devices and Circuits / Notes",
+      "id": "15k7osxmlsK60m_Krz48D4NN04gAHf0VX",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Notes – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 1 / Programming for Problem Solving",
+      "id": "1l1sUY5YX0IwU0IG-KIb82NJT8iQLswMU",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Programming for Problem Solving – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 1 / Programming for Problem Solving / PYQ's",
+      "id": "1Qak8v8-wRgIcsRXglZyzS4fOl_QNLqVR",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "PYQ&#39;s – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 1 / Programming for Problem Solving / Notes",
+      "id": "1gjWkFhu5p0Nfa1fc5UxTOKw9KoNAlcNx",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Notes – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 1 / Basic Electrical Engineering",
+      "id": "1cysjUEi81LJaUaC9QCYdMMSUqSHaFxPQ",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Basic Electrical Engineering – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 1 / Basic Electrical Engineering / PYQ's",
+      "id": "19PxhnAD6HQI_2EPsPXFQr2pmZmNeCvI-",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "PYQ&#39;s – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 1 / Basic Electrical Engineering / Notes",
+      "id": "1carFdwtf2sM8mWZK7ATPfQQc3YaFT1s8",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Notes – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 1 / Engineering Chemistry",
+      "id": "1JRFIEewTDOdtcXM7QZc-mvK-GCG-W1gM",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Engineering Chemistry – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 1 / Engineering Chemistry / PYQ's",
+      "id": "1NEKsnx9Z2I7cbvnTkRmlAzOLLAES8Tae",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "PYQ&#39;s – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 1 / Engineering Chemistry / Notes",
+      "id": "1boDk6AJOWmwxdzA_9R7-wB-VelDaIqFx",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Notes – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 1 / Matrices and Calculus",
+      "id": "1aYr9o4gAQqJ_SshE2MLyQQebhIHEj4jA",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Matrices and Calculus – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 1 / Matrices and Calculus / PYQ's",
+      "id": "1jOZvS94xQz8314_dr7HfyPbrZm0x-44d",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "PYQ&#39;s – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 1 / Matrices and Calculus / Notes",
+      "id": "10MxUyh-ten3EZk3GLgoZDy3Kmg7cNGU1",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Notes – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 3",
+      "id": "1v_S2vjhz1mAkgfUk1WHkxIcyEMS_RlNr",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "SEM 3 – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 3 / I&E",
+      "id": "1WHMeVXQY0TlxZm6F4HX0YQisRSniPdUi",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "I&amp;E – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 3 / I&E / PYQ's",
+      "id": "1hP_hR8JKoRgJDOuDXcZne5PAzME5QDji",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "PYQ&#39;s – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 3 / I&E / Notes",
+      "id": "1Ac3gEX38khTx85EGXGqoXxUPjwkJKcOx",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Notes – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 3 / C.O.A",
+      "id": "1axgSIkJ5-WfD_xZpna8KFKnNxcaZ0AyX",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "C.O.A – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 3 / C.O.A / PYQ's",
+      "id": "1r6_ozXzyg84zHCji99-cAujgoie1S7IS",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "PYQ&#39;s – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 3 / C.O.A / Notes",
+      "id": "1MmMPtCuHP-4M5HcofAwPSVCIXW0Bt55x",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Notes – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 3 / D.M",
+      "id": "1x4QjKc-CXLoCSDTqi6H2NUCtExuBkAMU",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "D.M – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 3 / D.M / PYQ's",
+      "id": "1R2m69P_aU-IM6wEwIsbwGjKisdk5_xwY",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "PYQ&#39;s – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 3 / D.M / Notes",
+      "id": "1XXvoFAhADv1nh8oteiHOTj1mZ2f72fIM",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Notes – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 3 / DBMS",
+      "id": "1Af4RdwkOHfK-lM8SuNoeao0aPYiIf6hc",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "DBMS – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 3 / DBMS / PYQ's",
+      "id": "1z13uEkpnbrP3vcKzdHp1VXzekcYx1oCk",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "PYQ&#39;s – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 3 / DBMS / Notes",
+      "id": "1DCTxebYJ3A3H2MMmZxNQEdYP-PS6w7jJ",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Notes – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 3 / ES",
+      "id": "1jQq2Qr0cTHYbun0gyx1yU7wmRkwjxYi0",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "ES – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 3 / ES / PYQ's",
+      "id": "1FCUxrLxzXfxVwUAoVCZyERUemeR46S15",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "PYQ&#39;s – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 3 / ES / NOTES",
+      "id": "12C_bD_zCLFly1EobW9cFsmZ5PlW9PN3A",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "NOTES – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 3 / O.O.P",
+      "id": "1WbWPKT2RWOdEQttkny0cwTHYTM4g62vP",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "O.O.P – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 3 / O.O.P / PYQ's",
+      "id": "16QBJQtBuAzWcczlPRReXgeAPXzd0E3Ab",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "PYQ&#39;s – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 3 / O.O.P / NOTES",
+      "id": "1V066YGywMdVNPIX1JJ1UEvehlS25C9qx",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "NOTES – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 3 / S.E",
+      "id": "16MpaH50OsmOKyAse1V5oQB7vdDqKYQqX",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "S.E – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 3 / S.E / Pyq's",
+      "id": "1Z10FnEOqw_lIvkt3XtAyhurcP0aWerKv",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Pyq&#39;s – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / SEM 3 / S.E / Notes",
+      "id": "1kovfVmnjEm5_lF_OzAJXGB04netXHIMT",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Notes – Google Drive",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / sem 4 / COSM / Notes",
+      "id": "13IBlUv8lnK59yuWNKvEYygAyAqgUCmAV",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Notes – Google Drive",
+      "checkedAt": "2026-12-05T11:50:55.720Z",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / sem 4 / COSM / PYQ's",
+      "id": "1s2PYoaVzbD361RCi1J-Po6tVvXSKxAKa",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "PYQ&#39;s – Google Drive",
+      "checkedAt": "2026-12-05T11:50:55.727Z",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / sem 4 / Operating Systems / Notes",
+      "id": "1OvFFM1PQnW1PJNXC4lnS6QZIqm1YXtaC",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Notes – Google Drive",
+      "checkedAt": "2026-12-05T11:50:55.709Z",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / sem 4 / Operating Systems / PYQ's",
+      "id": "1q8SP6ZK-UQ3LNdezkjuFxCzJLWMT5Amz",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "PYQ&#39;s – Google Drive",
+      "checkedAt": "2026-12-05T11:50:55.842Z",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / sem 4 / Algorithm Design and Analysis / Notes",
+      "id": "1o-QMb4AWWBHwfb8A-HZ7j13cmh7lY2d8",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Notes – Google Drive",
+      "checkedAt": "2026-12-05T11:50:56.440Z",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / sem 4 / Algorithm Design and Analysis / PYQ's",
+      "id": "1X5caFHaUaMjekQxvneCkSHiZueeJPaMq",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "PYQ&#39;s – Google Drive",
+      "checkedAt": "2026-12-05T11:50:56.331Z",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / sem 4 / Computer Networks / Notes",
+      "id": "1IhsJQMIYrej_k2CXbitRplpp_l_4Ucsr",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Notes – Google Drive",
+      "checkedAt": "2026-12-05T11:50:56.402Z",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / sem 4 / Computer Networks / PYQ's",
+      "id": "1b_E4-JGgmq6qQfKOu8BWjZe6Xt1RvzBf",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "PYQ&#39;s – Google Drive",
+      "checkedAt": "2026-12-05T11:50:56.607Z",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / sem 4 / Machine Learning / Notes",
+      "id": "1d55oR2e2aGyFkH9WK7OjOZsu4b37fu9i",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "Notes – Google Drive",
+      "checkedAt": "2026-12-05T11:50:57.195Z",
+      "listingVisible": true
+    },
+    {
+      "path": "WEBSITE / sem 4 / Machine Learning / PYQ's",
+      "id": "1B_YfJHpIdNhf-PwkIOfQ9l2jvgEOdjkE",
+      "status": 200,
+      "host": "drive.google.com",
+      "title": "PYQ&#39;s – Google Drive",
+      "checkedAt": "2026-12-05T11:50:57.161Z",
+      "listingVisible": true
+    }
+  ],
+  "lastUpdatedAt": "2026-12-05T11:50:57.196Z"
+}

@@ -1,0 +1,318 @@
+{
+  "asOf": "2026-12-05",
+  "baseCommit": "486720e",
+  "rootName": "WEBSITE",
+  "rootUrl": "https://drive.google.com/drive/folders/1ACP5xm7NUdgXR7Go0sUV_5lULXVKGzrF?usp=sharing",
+  "homeOrder": [
+    1,
+    3,
+    2,
+    4
+  ],
+  "semesters": [
+    {
+      "id": 1,
+      "driveFolderName": "SEM 1",
+      "folderUrl": "https://drive.google.com/drive/folders/11_vmk8TTRl-_cQZLKqR3XPtV0e674KbF",
+      "homeGroup": "primary",
+      "subjects": [
+        {
+          "key": "s1-matrices",
+          "title": "Matrices and Calculus",
+          "driveFolderName": "Matrices and Calculus",
+          "driveUrl": "https://drive.google.com/drive/folders/1aYr9o4gAQqJ_SshE2MLyQQebhIHEj4jA",
+          "notesUrl": "https://drive.google.com/drive/folders/10MxUyh-ten3EZk3GLgoZDy3Kmg7cNGU1",
+          "pyqsUrl": "https://drive.google.com/drive/folders/1jOZvS94xQz8314_dr7HfyPbrZm0x-44d",
+          "notesActionUrl": "https://drive.google.com/drive/folders/10MxUyh-ten3EZk3GLgoZDy3Kmg7cNGU1",
+          "pyqsActionUrl": "https://drive.google.com/drive/folders/1jOZvS94xQz8314_dr7HfyPbrZm0x-44d",
+          "resourceLinkMode": "dedicated-folders",
+          "indexedNotes": 0,
+          "indexedPyqs": 0
+        },
+        {
+          "key": "s1-chemistry",
+          "title": "Engineering Chemistry",
+          "driveFolderName": "Engineering Chemistry",
+          "driveUrl": "https://drive.google.com/drive/folders/1JRFIEewTDOdtcXM7QZc-mvK-GCG-W1gM",
+          "notesUrl": "https://drive.google.com/drive/folders/1boDk6AJOWmwxdzA_9R7-wB-VelDaIqFx",
+          "pyqsUrl": "https://drive.google.com/drive/folders/1NEKsnx9Z2I7cbvnTkRmlAzOLLAES8Tae",
+          "notesActionUrl": "https://drive.google.com/drive/folders/1boDk6AJOWmwxdzA_9R7-wB-VelDaIqFx",
+          "pyqsActionUrl": "https://drive.google.com/drive/folders/1NEKsnx9Z2I7cbvnTkRmlAzOLLAES8Tae",
+          "resourceLinkMode": "dedicated-folders",
+          "indexedNotes": 0,
+          "indexedPyqs": 0
+        },
+        {
+          "key": "s1-electrical",
+          "title": "Basic Electrical Engineering",
+          "driveFolderName": "Basic Electrical Engineering",
+          "driveUrl": "https://drive.google.com/drive/folders/1cysjUEi81LJaUaC9QCYdMMSUqSHaFxPQ",
+          "notesUrl": "https://drive.google.com/drive/folders/1carFdwtf2sM8mWZK7ATPfQQc3YaFT1s8",
+          "pyqsUrl": "https://drive.google.com/drive/folders/19PxhnAD6HQI_2EPsPXFQr2pmZmNeCvI-",
+          "notesActionUrl": "https://drive.google.com/drive/folders/1carFdwtf2sM8mWZK7ATPfQQc3YaFT1s8",
+          "pyqsActionUrl": "https://drive.google.com/drive/folders/19PxhnAD6HQI_2EPsPXFQr2pmZmNeCvI-",
+          "resourceLinkMode": "dedicated-folders",
+          "indexedNotes": 0,
+          "indexedPyqs": 0
+        },
+        {
+          "key": "s1-electronics",
+          "title": "Electronic Devices and Circuits",
+          "driveFolderName": "Electronic devices and Circuits",
+          "driveUrl": "https://drive.google.com/drive/folders/1l_cFSsfvwhEtmBne427-fSDcpOQCQ8rN",
+          "notesUrl": "https://drive.google.com/drive/folders/15k7osxmlsK60m_Krz48D4NN04gAHf0VX",
+          "pyqsUrl": "https://drive.google.com/drive/folders/1P7lsriFs5WZohacW8SINJ3ZceLZJ6fqD",
+          "notesActionUrl": "https://drive.google.com/drive/folders/15k7osxmlsK60m_Krz48D4NN04gAHf0VX",
+          "pyqsActionUrl": "https://drive.google.com/drive/folders/1P7lsriFs5WZohacW8SINJ3ZceLZJ6fqD",
+          "resourceLinkMode": "dedicated-folders",
+          "indexedNotes": 0,
+          "indexedPyqs": 0
+        },
+        {
+          "key": "s1-pps",
+          "title": "Programming for Problem Solving (PPS)",
+          "driveFolderName": "Programming for Problem Solving",
+          "driveUrl": "https://drive.google.com/drive/folders/1l1sUY5YX0IwU0IG-KIb82NJT8iQLswMU",
+          "notesUrl": "https://drive.google.com/drive/folders/1gjWkFhu5p0Nfa1fc5UxTOKw9KoNAlcNx",
+          "pyqsUrl": "https://drive.google.com/drive/folders/1Qak8v8-wRgIcsRXglZyzS4fOl_QNLqVR",
+          "notesActionUrl": "https://drive.google.com/drive/folders/1gjWkFhu5p0Nfa1fc5UxTOKw9KoNAlcNx",
+          "pyqsActionUrl": "https://drive.google.com/drive/folders/1Qak8v8-wRgIcsRXglZyzS4fOl_QNLqVR",
+          "resourceLinkMode": "dedicated-folders",
+          "indexedNotes": 0,
+          "indexedPyqs": 0
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "driveFolderName": "SEM 2",
+      "folderUrl": "https://drive.google.com/drive/folders/1e3nXCGZOJCMnV3NWg8F0gD0UFpiae0lZ",
+      "homeGroup": "upcoming",
+      "subjects": [
+        {
+          "key": "s2-ode-vc",
+          "title": "Ordinary Differential Equations and Vector Calculus",
+          "driveFolderName": "ODEVC",
+          "driveUrl": "https://drive.google.com/drive/folders/1kRGJa8EkQvXvxpc6QV7QlHILqlRyp4i5",
+          "notesUrl": "https://drive.google.com/drive/folders/1QWZdyAw1rwIHtOi7yo77L-yxqjlDhTYn",
+          "pyqsUrl": "https://drive.google.com/drive/folders/13KmCZAxOrC5cg7SrQoK4TaN7iAV8c6xU",
+          "notesActionUrl": "https://drive.google.com/drive/folders/1QWZdyAw1rwIHtOi7yo77L-yxqjlDhTYn",
+          "pyqsActionUrl": "https://drive.google.com/drive/folders/13KmCZAxOrC5cg7SrQoK4TaN7iAV8c6xU",
+          "resourceLinkMode": "dedicated-folders",
+          "indexedNotes": 0,
+          "indexedPyqs": 0
+        },
+        {
+          "key": "s2-physics",
+          "title": "Advanced Engineering Physics",
+          "driveFolderName": "Advanced Engineering Physics",
+          "driveUrl": "https://drive.google.com/drive/folders/1so-gVA08tsVTzUvUJH9Aie47oi-9V3Y3",
+          "notesUrl": "https://drive.google.com/drive/folders/1dBqc_yoD7wcrHiK0GLZ0r10_MOwISG_b",
+          "pyqsUrl": "https://drive.google.com/drive/folders/1B6B0_yY0DN7JPMj9lMEXmMFaj1boKkED",
+          "notesActionUrl": "https://drive.google.com/drive/folders/1dBqc_yoD7wcrHiK0GLZ0r10_MOwISG_b",
+          "pyqsActionUrl": "https://drive.google.com/drive/folders/1B6B0_yY0DN7JPMj9lMEXmMFaj1boKkED",
+          "resourceLinkMode": "dedicated-folders",
+          "indexedNotes": 0,
+          "indexedPyqs": 0
+        },
+        {
+          "key": "s2-graphics",
+          "title": "Engineering Graphics and Computer Aided Drafting",
+          "driveFolderName": "EG-CAD",
+          "driveUrl": "https://drive.google.com/drive/folders/1RneKBVk0nbOQQur5MyxUmwwN1LsmRxqA",
+          "notesUrl": "https://drive.google.com/drive/folders/15e4f175zjIsz4yHdzWVe0Mk7hv_Vappl",
+          "pyqsUrl": "https://drive.google.com/drive/folders/1rzfPHmylh6j4UaC44J9spkqWsEeLzsxX",
+          "notesActionUrl": "https://drive.google.com/drive/folders/15e4f175zjIsz4yHdzWVe0Mk7hv_Vappl",
+          "pyqsActionUrl": "https://drive.google.com/drive/folders/1rzfPHmylh6j4UaC44J9spkqWsEeLzsxX",
+          "resourceLinkMode": "dedicated-folders",
+          "indexedNotes": 0,
+          "indexedPyqs": 0
+        },
+        {
+          "key": "s2-english",
+          "title": "English for Skill Enhancement",
+          "driveFolderName": "ELCS",
+          "driveUrl": "https://drive.google.com/drive/folders/1kgR99XpMXkQL31EyNjxEO6tXR_SzmV-k",
+          "notesUrl": "https://drive.google.com/drive/folders/1Z8xERLff6DMAuyi-ma1kvIyUEwtdebxx",
+          "pyqsUrl": "https://drive.google.com/drive/folders/1zw_emXnvPjvDndW4eUj55c1g1c-rOM1h",
+          "notesActionUrl": "https://drive.google.com/drive/folders/1Z8xERLff6DMAuyi-ma1kvIyUEwtdebxx",
+          "pyqsActionUrl": "https://drive.google.com/drive/folders/1zw_emXnvPjvDndW4eUj55c1g1c-rOM1h",
+          "resourceLinkMode": "dedicated-folders",
+          "indexedNotes": 0,
+          "indexedPyqs": 0
+        },
+        {
+          "key": "s2-data-structures",
+          "title": "Data Structures",
+          "driveFolderName": "Data Structures",
+          "driveUrl": "https://drive.google.com/drive/folders/1UVOXrl9Bzg64C6u-pqFVqxJR43XQjHRs",
+          "notesUrl": "https://drive.google.com/drive/folders/1HpMhcYkMdhNPpjjqC7f3CLO_rTMJePZH",
+          "pyqsUrl": "https://drive.google.com/drive/folders/1-WY-QfMTQUp3QXxbaA-FMQGDE7eF2UcO",
+          "notesActionUrl": "https://drive.google.com/drive/folders/1HpMhcYkMdhNPpjjqC7f3CLO_rTMJePZH",
+          "pyqsActionUrl": "https://drive.google.com/drive/folders/1-WY-QfMTQUp3QXxbaA-FMQGDE7eF2UcO",
+          "resourceLinkMode": "dedicated-folders",
+          "indexedNotes": 0,
+          "indexedPyqs": 0
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "driveFolderName": "SEM 3",
+      "folderUrl": "https://drive.google.com/drive/folders/1v_S2vjhz1mAkgfUk1WHkxIcyEMS_RlNr",
+      "homeGroup": "primary",
+      "subjects": [
+        {
+          "key": "DM",
+          "title": "Discrete Mathematics",
+          "driveFolderName": "D.M",
+          "driveUrl": "https://drive.google.com/drive/folders/1x4QjKc-CXLoCSDTqi6H2NUCtExuBkAMU",
+          "notesUrl": "https://drive.google.com/drive/folders/1XXvoFAhADv1nh8oteiHOTj1mZ2f72fIM",
+          "pyqsUrl": "https://drive.google.com/drive/folders/1R2m69P_aU-IM6wEwIsbwGjKisdk5_xwY",
+          "notesActionUrl": "https://drive.google.com/drive/folders/1XXvoFAhADv1nh8oteiHOTj1mZ2f72fIM",
+          "pyqsActionUrl": "https://drive.google.com/drive/folders/1R2m69P_aU-IM6wEwIsbwGjKisdk5_xwY",
+          "resourceLinkMode": "dedicated-folders"
+        },
+        {
+          "key": "COA",
+          "title": "Computer Organization & Architecture",
+          "driveFolderName": "C.O.A",
+          "driveUrl": "https://drive.google.com/drive/folders/1axgSIkJ5-WfD_xZpna8KFKnNxcaZ0AyX",
+          "notesUrl": "https://drive.google.com/drive/folders/1MmMPtCuHP-4M5HcofAwPSVCIXW0Bt55x",
+          "pyqsUrl": "https://drive.google.com/drive/folders/1r6_ozXzyg84zHCji99-cAujgoie1S7IS",
+          "notesActionUrl": "https://drive.google.com/drive/folders/1MmMPtCuHP-4M5HcofAwPSVCIXW0Bt55x",
+          "pyqsActionUrl": "https://drive.google.com/drive/folders/1r6_ozXzyg84zHCji99-cAujgoie1S7IS",
+          "resourceLinkMode": "dedicated-folders"
+        },
+        {
+          "key": "OOPJ",
+          "title": "Object-Oriented Programming through Java",
+          "driveFolderName": "O.O.P",
+          "driveUrl": "https://drive.google.com/drive/folders/1WbWPKT2RWOdEQttkny0cwTHYTM4g62vP",
+          "notesUrl": "https://drive.google.com/drive/folders/1V066YGywMdVNPIX1JJ1UEvehlS25C9qx",
+          "pyqsUrl": "https://drive.google.com/drive/folders/16QBJQtBuAzWcczlPRReXgeAPXzd0E3Ab",
+          "notesActionUrl": "https://drive.google.com/drive/folders/1V066YGywMdVNPIX1JJ1UEvehlS25C9qx",
+          "pyqsActionUrl": "https://drive.google.com/drive/folders/16QBJQtBuAzWcczlPRReXgeAPXzd0E3Ab",
+          "resourceLinkMode": "dedicated-folders"
+        },
+        {
+          "key": "DBMS",
+          "title": "Database Management Systems",
+          "driveFolderName": "DBMS",
+          "driveUrl": "https://drive.google.com/drive/folders/1Af4RdwkOHfK-lM8SuNoeao0aPYiIf6hc",
+          "notesUrl": "https://drive.google.com/drive/folders/1DCTxebYJ3A3H2MMmZxNQEdYP-PS6w7jJ",
+          "pyqsUrl": "https://drive.google.com/drive/folders/1z13uEkpnbrP3vcKzdHp1VXzekcYx1oCk",
+          "notesActionUrl": "https://drive.google.com/drive/folders/1DCTxebYJ3A3H2MMmZxNQEdYP-PS6w7jJ",
+          "pyqsActionUrl": "https://drive.google.com/drive/folders/1z13uEkpnbrP3vcKzdHp1VXzekcYx1oCk",
+          "resourceLinkMode": "dedicated-folders"
+        },
+        {
+          "key": "SE",
+          "title": "Software Engineering",
+          "driveFolderName": "S.E",
+          "driveUrl": "https://drive.google.com/drive/folders/16MpaH50OsmOKyAse1V5oQB7vdDqKYQqX",
+          "notesUrl": "https://drive.google.com/drive/folders/1kovfVmnjEm5_lF_OzAJXGB04netXHIMT",
+          "pyqsUrl": "https://drive.google.com/drive/folders/1Z10FnEOqw_lIvkt3XtAyhurcP0aWerKv",
+          "notesActionUrl": "https://drive.google.com/drive/folders/1kovfVmnjEm5_lF_OzAJXGB04netXHIMT",
+          "pyqsActionUrl": "https://drive.google.com/drive/folders/1Z10FnEOqw_lIvkt3XtAyhurcP0aWerKv",
+          "resourceLinkMode": "dedicated-folders"
+        },
+        {
+          "key": "ES",
+          "title": "Environmental Studies",
+          "driveFolderName": "ES",
+          "driveUrl": "https://drive.google.com/drive/folders/1jQq2Qr0cTHYbun0gyx1yU7wmRkwjxYi0",
+          "notesUrl": "https://drive.google.com/drive/folders/12C_bD_zCLFly1EobW9cFsmZ5PlW9PN3A",
+          "pyqsUrl": "https://drive.google.com/drive/folders/1FCUxrLxzXfxVwUAoVCZyERUemeR46S15",
+          "notesActionUrl": "https://drive.google.com/drive/folders/12C_bD_zCLFly1EobW9cFsmZ5PlW9PN3A",
+          "pyqsActionUrl": "https://drive.google.com/drive/folders/1FCUxrLxzXfxVwUAoVCZyERUemeR46S15",
+          "resourceLinkMode": "dedicated-folders"
+        },
+        {
+          "key": "IE",
+          "title": "Innovation and Entrepreneurship",
+          "driveFolderName": "I&E",
+          "driveUrl": "https://drive.google.com/drive/folders/1WHMeVXQY0TlxZm6F4HX0YQisRSniPdUi",
+          "notesUrl": "https://drive.google.com/drive/folders/1Ac3gEX38khTx85EGXGqoXxUPjwkJKcOx",
+          "pyqsUrl": "https://drive.google.com/drive/folders/1hP_hR8JKoRgJDOuDXcZne5PAzME5QDji",
+          "notesActionUrl": "https://drive.google.com/drive/folders/1Ac3gEX38khTx85EGXGqoXxUPjwkJKcOx",
+          "pyqsActionUrl": "https://drive.google.com/drive/folders/1hP_hR8JKoRgJDOuDXcZne5PAzME5QDji",
+          "resourceLinkMode": "dedicated-folders"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "driveFolderName": "sem 4",
+      "folderUrl": "https://drive.google.com/drive/folders/1F2NJHv9Wlxy1LidxsZrYf7gIQfwd3rYe",
+      "homeGroup": "upcoming",
+      "subjects": [
+        {
+          "key": "s4-statistics",
+          "title": "Computer oriented Statistical Methods",
+          "driveFolderName": "COSM",
+          "driveUrl": "https://drive.google.com/drive/folders/1Ex4_6P9qhT4EMnfmtfqH4nDnkIOZzvgH",
+          "notesUrl": "https://drive.google.com/drive/folders/13IBlUv8lnK59yuWNKvEYygAyAqgUCmAV",
+          "pyqsUrl": "https://drive.google.com/drive/folders/1s2PYoaVzbD361RCi1J-Po6tVvXSKxAKa",
+          "notesActionUrl": "https://drive.google.com/drive/folders/13IBlUv8lnK59yuWNKvEYygAyAqgUCmAV",
+          "pyqsActionUrl": "https://drive.google.com/drive/folders/1s2PYoaVzbD361RCi1J-Po6tVvXSKxAKa",
+          "resourceLinkMode": "dedicated-folders",
+          "indexedNotes": 0,
+          "indexedPyqs": 0
+        },
+        {
+          "key": "s4-os",
+          "title": "Operating Systems",
+          "driveFolderName": "Operating Systems",
+          "driveUrl": "https://drive.google.com/drive/folders/1aPiNSEMCE0Ta7ZdvmGtpW3cWur05C38L",
+          "notesUrl": "https://drive.google.com/drive/folders/1OvFFM1PQnW1PJNXC4lnS6QZIqm1YXtaC",
+          "pyqsUrl": "https://drive.google.com/drive/folders/1q8SP6ZK-UQ3LNdezkjuFxCzJLWMT5Amz",
+          "notesActionUrl": "https://drive.google.com/drive/folders/1OvFFM1PQnW1PJNXC4lnS6QZIqm1YXtaC",
+          "pyqsActionUrl": "https://drive.google.com/drive/folders/1q8SP6ZK-UQ3LNdezkjuFxCzJLWMT5Amz",
+          "resourceLinkMode": "dedicated-folders",
+          "indexedNotes": 0,
+          "indexedPyqs": 0
+        },
+        {
+          "key": "s4-algorithms",
+          "title": "Algorithm Design and Analysis",
+          "driveFolderName": "Algorithm Design and Analysis",
+          "driveUrl": "https://drive.google.com/drive/folders/18q64bacQNzNa5pO-0qrFfRfEkK2Y_qWl",
+          "notesUrl": "https://drive.google.com/drive/folders/1o-QMb4AWWBHwfb8A-HZ7j13cmh7lY2d8",
+          "pyqsUrl": "https://drive.google.com/drive/folders/1X5caFHaUaMjekQxvneCkSHiZueeJPaMq",
+          "notesActionUrl": "https://drive.google.com/drive/folders/1o-QMb4AWWBHwfb8A-HZ7j13cmh7lY2d8",
+          "pyqsActionUrl": "https://drive.google.com/drive/folders/1X5caFHaUaMjekQxvneCkSHiZueeJPaMq",
+          "resourceLinkMode": "dedicated-folders",
+          "indexedNotes": 0,
+          "indexedPyqs": 0
+        },
+        {
+          "key": "s4-networks",
+          "title": "Computer Networks",
+          "driveFolderName": "Computer Networks",
+          "driveUrl": "https://drive.google.com/drive/folders/1ouJuCSBhVv9oJcRa3yRb7sKGCW6Dn7eu",
+          "notesUrl": "https://drive.google.com/drive/folders/1IhsJQMIYrej_k2CXbitRplpp_l_4Ucsr",
+          "pyqsUrl": "https://drive.google.com/drive/folders/1b_E4-JGgmq6qQfKOu8BWjZe6Xt1RvzBf",
+          "notesActionUrl": "https://drive.google.com/drive/folders/1IhsJQMIYrej_k2CXbitRplpp_l_4Ucsr",
+          "pyqsActionUrl": "https://drive.google.com/drive/folders/1b_E4-JGgmq6qQfKOu8BWjZe6Xt1RvzBf",
+          "resourceLinkMode": "dedicated-folders",
+          "indexedNotes": 0,
+          "indexedPyqs": 0
+        },
+        {
+          "key": "s4-ml",
+          "title": "Machine Learning",
+          "driveFolderName": "Machine Learning",
+          "driveUrl": "https://drive.google.com/drive/folders/1zeVCvVFMkpwL2Q1kgtTKctzKCzwhsexB",
+          "notesUrl": "https://drive.google.com/drive/folders/1d55oR2e2aGyFkH9WK7OjOZsu4b37fu9i",
+          "pyqsUrl": "https://drive.google.com/drive/folders/1B_YfJHpIdNhf-PwkIOfQ9l2jvgEOdjkE",
+          "notesActionUrl": "https://drive.google.com/drive/folders/1d55oR2e2aGyFkH9WK7OjOZsu4b37fu9i",
+          "pyqsActionUrl": "https://drive.google.com/drive/folders/1B_YfJHpIdNhf-PwkIOfQ9l2jvgEOdjkE",
+          "resourceLinkMode": "dedicated-folders",
+          "indexedNotes": 0,
+          "indexedPyqs": 0
+        }
+      ]
+    }
+  ]
+}
