@@ -218,43 +218,53 @@ html[data-theme="dark"] .empty-act-btn.empty-act-primary {
 .practice-fun-title { margin: 0 0 12px; }
 #a2hsModalBody ol { margin: 14px 0 0; padding-inline-start: 1.5rem; }
 #a2hsModalBody li + li { margin-top: 8px; }
-/* Use the pastel spectrum on the two framing panels. Reading surfaces stay quiet. */
+/* Rose frames the page, sky marks navigation, and lilac marks previews and AI. */
+html:not([data-theme="dark"]) {
+  --library-brand-glass: linear-gradient(112deg, #fbddea, #e8defb 52%, #d3e7fc);
+  --library-sky-glass: linear-gradient(112deg, #f6f9ff, #e9efff 56%, #d6e6fb);
+  --library-lilac-glass: linear-gradient(112deg, #faf3fb, #f1e8fb 56%, #e4ddf8);
+}
 html:not([data-theme="dark"]) body {
-  background: linear-gradient(155deg, var(--library-paper), #f7f7fc);
+  background: linear-gradient(145deg, #fcf3f8, #f4f2fb 45%, #eaf3fc);
 }
 html:not([data-theme="dark"]) .site-header {
-  background: rgba(249, 252, 255, .96);
+  background: linear-gradient(105deg, #fcf6fbf5, #edf4fdf5);
 }
 html:not([data-theme="dark"]) .library-hero {
-  background: linear-gradient(112deg, #fcf2f7, #eeebfc 56%, #dcecff);
+  background: var(--library-brand-glass);
 }
 html:not([data-theme="dark"]) :is(.site-header .top-theme-btn, .site-header .top-drive-btn, .site-header .top-a2hs-btn, .exam-active-banner button) {
-  background: var(--library-pane);
+  background: var(--library-sky-glass);
   border-color: var(--library-edge);
   color: var(--library-accent);
 }
 html:not([data-theme="dark"]) :is(.site-header .top-theme-btn, .site-header .top-drive-btn, .site-header .top-a2hs-btn, .exam-active-banner button):hover {
-  background: var(--library-hover);
+  background: var(--library-sky-glass);
   border-color: var(--library-accent);
+  box-shadow: inset 0 0 0 1px var(--library-accent);
 }
 html:not([data-theme="dark"]) .exam-active-banner {
-  background: #eff3fb;
+  background: var(--library-lilac-glass);
 }
 html:not([data-theme="dark"]) .floating-gemini-btn {
-  background: #eee9fa;
+  background: var(--library-lilac-glass);
   border-color: #c9bce3;
   color: #553d78;
 }
-html:not([data-theme="dark"]) .floating-gemini-btn:hover { background: #e4daf6; }
+html:not([data-theme="dark"]) .floating-gemini-btn:hover { border-color: #84689e; }
 html:not([data-theme="dark"]) :is(.subjects-grid .subject-card, .exam-cards-grid .exam-card, .mode-choices-grid .mode-choice-card) {
-  background: var(--library-pane);
-  border: 1px solid var(--library-edge);
-  box-shadow: 0 3px 10px -8px #44617c;
+  background: var(--library-sky-glass);
+  border: 1px solid #c1d2e8;
+  box-shadow: inset 0 1px rgba(255, 255, 255, .86), 0 5px 14px -11px #536b90;
+}
+html:not([data-theme="dark"]) :is(.semester-cards-grid .semester-card-upcoming, .mode-choices-grid .pyqs-card) {
+  background: var(--library-lilac-glass);
+  border-color: #d2c5e3;
 }
 @media (hover: hover) {
   html:not([data-theme="dark"]) :is(.subjects-grid .subject-card, .exam-cards-grid .exam-card, .mode-choices-grid .mode-choice-card):hover {
-    background: var(--library-hover);
     border-color: var(--library-accent);
+    box-shadow: inset 0 1px rgba(255, 255, 255, .9), 0 6px 18px -10px #536b90;
   }
 }
 .subjects-grid .subject-card {
@@ -274,7 +284,7 @@ html:not([data-theme="dark"]) :is(.subjects-grid .subject-card, .exam-cards-grid
 }
 
 html:not([data-theme="dark"]) .main-container .bottom-footer {
-  background: linear-gradient(112deg, #fce0ee, #eee3ff 49%, #dceaff);
+  background: var(--library-brand-glass);
   border: 1px solid #d7cde3;
   box-shadow: inset 0 1px rgba(255,255,255,.85), 0 6px 22px -16px #796299;
 }
@@ -284,7 +294,7 @@ html:not([data-theme="dark"]) .main-container .bottom-footer {
 html:not([data-theme="dark"]) .bottom-footer .whatsapp-link { background: linear-gradient(135deg, #17763e, #166534); border: 1.5px solid #166534; color: #ffffff; box-shadow: 0 4px 12px rgba(21, 128, 61, 0.22); }
 html:not([data-theme="dark"]) .bottom-footer .whatsapp-link:hover { background: linear-gradient(135deg, #146436, #12532c); }
 html:not([data-theme="dark"]) .bottom-footer .attribution-box { background: linear-gradient(110deg,#fff6fa,#fce0ee); border: 1px solid #e4c0d5; }
-html:not([data-theme="dark"]) .bottom-footer .footer-rate-link { background: var(--library-pane) !important; border: 1px solid #c8c5e7 !important; color: var(--library-accent); }
+html:not([data-theme="dark"]) .bottom-footer .footer-rate-link { background: var(--library-sky-glass) !important; border: 1px solid #c8c5e7 !important; color: var(--library-accent); }
 .bottom-footer .footer-rate-link { min-height: 44px; padding: 8px 14px; border-radius: 999px; }
 
 #askWithModal { inset: 0; margin: 0; padding: 14px; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; box-sizing: border-box; color: inherit; }
